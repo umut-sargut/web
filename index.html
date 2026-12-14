@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/open-location-code@1.0.4/openlocationcode.min.js"></script>
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0f19; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #f8fafc; }
@@ -73,7 +74,6 @@
       max-width: 84%;
     }
 
-    /* AR Kamerada Hedef Konum İşaretçisi (Beacon) */
     .ar-dest-beacon {
       position: absolute;
       top: 44%;
@@ -100,7 +100,6 @@
       font-size: 30px;
     }
 
-    /* Kalibrasyon Sonsuzluk (8) Animasyonu */
     .figure-eight {
       animation: fig8 2.4s infinite ease-in-out;
     }
@@ -112,7 +111,6 @@
       100% { transform: translate(0, 0) rotate(0deg); }
     }
 
-    /* İlk Açılış Kalp & Seni Seviyorum Animasyonu */
     #love-splash {
       position: fixed;
       inset: 0;
@@ -202,7 +200,6 @@
     </div>
 
     <div class="ar-stage">
-      <!-- Üst Yüzen Dönüş Tabelası -->
       <div id="ar-sign" class="ar-floating-sign">
         <div id="ar-sign-icon" class="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center text-white shrink-0 font-bold text-xl">↑</div>
         <div>
@@ -211,7 +208,6 @@
         </div>
       </div>
 
-      <!-- Hedef Noktası Kamerada Göründüğünde Beliren İşaretçi -->
       <div id="ar-dest-beacon" class="ar-dest-beacon">
         <div class="beacon-ring">📍</div>
         <div class="mt-2 px-3.5 py-1.5 rounded-full bg-emerald-600/95 border border-white text-white text-xs font-extrabold shadow-xl text-center">
@@ -220,7 +216,6 @@
         </div>
       </div>
 
-      <!-- Zemin 3D Yön Oku -->
       <div id="ar-arrow-wrap" class="ar-arrow-wrapper">
         <svg class="ar-arrow-3d" width="144" height="144" viewBox="0 0 120 120" fill="none">
           <defs>
@@ -238,10 +233,10 @@
   <!-- ÜST ARAYÜZ -->
   <div class="fixed top-0 inset-x-0 z-40 p-3 flex flex-col gap-2 pointer-events-none">
     
-    <!-- Arama Çubuğu (Adres, şirket veya Google Maps linki yapıştırılabilir) -->
+    <!-- Arama Çubuğu (Adres, Plus Kodu, Koordinat veya Tam Maps Linki) -->
     <div id="search-bar-box" class="flex items-center gap-2 pointer-events-auto">
       <div class="relative flex-1">
-        <input id="search-input" type="text" placeholder="Adres, mekan veya Google Maps linki yapıştır..." 
+        <input id="search-input" type="text" placeholder="Adres, Plus Kodu (22G8+5X) veya koordinat..." 
           class="w-full bg-slate-900/95 backdrop-blur-md text-white placeholder-slate-400 text-sm rounded-2xl pl-10 pr-9 py-3.5 border border-slate-700/80 focus:outline-none focus:border-orange-500 shadow-xl" />
         <svg class="w-4 h-4 text-orange-500 absolute left-3.5 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         <button id="clear-search" class="hidden absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm font-bold">✕</button>
@@ -257,7 +252,7 @@
       </button>
     </div>
 
-    <!-- Aktif Canlı Yayın Bilgi Bandı (Yayın açıkken durdurma ve tekrar paylaşma imkanı) -->
+    <!-- Aktif Canlı Yayın Bilgi Bandı -->
     <div id="live-broadcaster-banner" class="hidden pointer-events-auto bg-emerald-950/95 border border-emerald-500/80 text-white rounded-2xl px-3.5 py-2.5 shadow-xl flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
@@ -473,7 +468,7 @@
     </div>
   </div>
 
-  <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-orange-500 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap"></div>
+  <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-orange-500 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl max-w-[92vw] text-center"></div>
 
   <script>
     const state = {
@@ -555,7 +550,7 @@
       }
     };
 
-    const DEFAULT_COORDS = [52.5200, 13.4050];
+    const DEFAULT_COORDS = [41.0256, 29.0970];
     const map = L.map('map', { zoomControl: false }).setView(DEFAULT_COORDS, 14);
     let tileLayer = null;
 
@@ -595,7 +590,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('hidden'), 3400);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 4200);
     }
 
     function toRad(deg) { return deg * Math.PI / 180; }
@@ -710,46 +705,93 @@
       );
     }
 
-    // --- GOOGLE MAPS LINK ÇÖZÜCÜ ---
-    async function tryParseGoogleMapsLink(input) {
+    // --- DOĞRUDAN KOORDİNAT, PLUS KODU VE MAPS LİNKİ ÇÖZÜCÜ ---
+    async function tryResolveDirectLocation(input) {
       const trimmed = input.trim();
-      if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) return null;
 
-      // 1. Doğrudan URL içindeki !3dLAT!4dLNG (kesin mekan pini) veya @LAT,LNG desenini yakala
-      const pinMatch = trimmed.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
-      if (pinMatch) {
-        return { lat: parseFloat(pinMatch[1]), lng: parseFloat(pinMatch[2]), name: extractPlaceNameFromUrl(trimmed) };
+      // 1. Doğrudan enlem, boylam girişi: "41.0256, 29.0970"
+      const rawCoords = trimmed.match(/^(-?\d{1,2}\.\d+)\s*[,;\s]\s*(-?\d{1,3}\.\d+)$/);
+      if (rawCoords) {
+        const lat = parseFloat(rawCoords[1]);
+        const lng = parseFloat(rawCoords[2]);
+        if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+          return { lat, lng, name: `Koordinat (${lat.toFixed(5)}, ${lng.toFixed(5)})` };
+        }
       }
 
-      const atMatch = trimmed.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-      if (atMatch) {
-        return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]), name: extractPlaceNameFromUrl(trimmed) };
-      }
-
-      const qMatch = trimmed.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:%2C|,)(-?\d+\.\d+)/i);
-      if (qMatch) {
-        return { lat: parseFloat(qMatch[1]), lng: parseFloat(qMatch[2]), name: 'Google Maps Konumu' };
-      }
-
-      // 2. Kısa link (maps.app.goo.gl veya goo.gl/maps) ise yönlendirme hedefini çözmeyi dene
-      if (trimmed.includes('goo.gl') || trimmed.includes('maps.app')) {
+      // 2. Google Maps Plus Kodu algılama (Örn: "8G9F22G8+5X" veya "22G8+5X Ümraniye, İstanbul")
+      const plusMatch = trimmed.toUpperCase().match(/\b([23456789CFGHJMPQRVWX]{4,8}\+[23456789CFGHJMPQRVWX]{2,3})\b/);
+      if (plusMatch && typeof OpenLocationCode !== 'undefined') {
         try {
-          showToast('Google Maps kısa linki çözülüyor...');
-          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(trimmed)}`;
-          const res = await fetch(proxyUrl);
-          const data = await res.json();
-          const finalUrl = data?.status?.url || '';
-          const htmlBody = data?.contents || '';
+          const code = plusMatch[1];
+          const localityText = trimmed.replace(new RegExp(plusMatch[1].replace('+', '\\+'), 'i'), '').replace(/^[\s,]+|[\s,]+$/g, '').trim();
 
-          const resolvedPin = finalUrl.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || htmlBody.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
-          if (resolvedPin) {
-            return { lat: parseFloat(resolvedPin[1]), lng: parseFloat(resolvedPin[2]), name: extractPlaceNameFromUrl(finalUrl) };
+          let refLat = state.userPos ? state.userPos.lat : DEFAULT_COORDS[0];
+          let refLng = state.userPos ? state.userPos.lng : DEFAULT_COORDS[1];
+
+          // Eğer Plus Code yanında ilçe/şehir yazıyorsa (örn: "22G8+5X Ümraniye"), önce o ilçenin koordinatını referans al
+          if (localityText.length >= 2) {
+            const locRes = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(localityText)}&limit=1`).then(r => r.json());
+            if (locRes?.features?.length) {
+              refLng = locRes.features[0].geometry.coordinates[0];
+              refLat = locRes.features[0].geometry.coordinates[1];
+            }
           }
-          const resolvedAt = finalUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || htmlBody.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-          if (resolvedAt) {
-            return { lat: parseFloat(resolvedAt[1]), lng: parseFloat(resolvedAt[2]), name: extractPlaceNameFromUrl(finalUrl) };
+
+          let fullCode = code;
+          if (!OpenLocationCode.isFull(code)) {
+            fullCode = OpenLocationCode.recoverNearest(code, refLat, refLng);
           }
+          const area = OpenLocationCode.decode(fullCode);
+          return {
+            lat: area.latitudeCenter,
+            lng: area.longitudeCenter,
+            name: localityText ? `Plus Kod: ${code} (${localityText})` : `Plus Kod: ${code}`
+          };
         } catch (e) {}
+      }
+
+      // 3. URL (Google Maps uzun veya kısa linki)
+      const urlMatch = trimmed.match(/(https?:\/\/[^\s]+)/i);
+      if (urlMatch) {
+        const urlStr = urlMatch[1];
+
+        // Uzun Google Maps URL'lerinden kesin koordinat okuma
+        const pinMatch = urlStr.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+        if (pinMatch) {
+          return { lat: parseFloat(pinMatch[1]), lng: parseFloat(pinMatch[2]), name: extractPlaceNameFromUrl(urlStr) };
+        }
+        const atMatch = urlStr.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+        if (atMatch) {
+          return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]), name: extractPlaceNameFromUrl(urlStr) };
+        }
+        const qMatch = urlStr.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:%2C|,)(-?\d+\.\d+)/i);
+        if (qMatch) {
+          return { lat: parseFloat(qMatch[1]), lng: parseFloat(qMatch[2]), name: 'Google Maps Konumu' };
+        }
+
+        // Kısa link (maps.app.goo.gl) ise farklı CORS proxy'leri ile yönlendirmeyi çözmeyi dene
+        if (urlStr.includes('goo.gl') || urlStr.includes('maps.app')) {
+          showToast('Kısa link çözülüyor...');
+          const proxies = [
+            `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(urlStr)}`,
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(urlStr)}`
+          ];
+          for (const pUrl of proxies) {
+            try {
+              const res = await fetch(pUrl);
+              const text = await res.text();
+              const resolvedPin = text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || text.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+              if (resolvedPin) {
+                return { lat: parseFloat(resolvedPin[1]), lng: parseFloat(resolvedPin[2]), name: 'Google Maps Konumu' };
+              }
+            } catch (e) {}
+          }
+
+          // Google kısa linkleri tarayıcıdan engellediyse kullanıcıyı net bilgilendir
+          showToast('Google kısa linkleri (maps.app.goo.gl) tarayıcı kısıtlaması nedeniyle açılamıyor. Haritada pinden "Plus Kodu" veya "Koordinat" kopyalayıp yapıştırın.');
+          return 'BLOCKED_SHORT_URL';
+        }
       }
 
       return null;
@@ -763,7 +805,7 @@
       return 'Google Maps Konumu';
     }
 
-    // --- HİBRİT İŞLETME, ADRES & GOOGLE MAPS LİNK ARAMA ---
+    // --- ARAMA KUTUSU OLAYLARI ---
     const searchInput = document.getElementById('search-input');
     const searchResults = document.getElementById('search-results');
     const clearSearchBtn = document.getElementById('clear-search');
@@ -778,19 +820,20 @@
         return;
       }
 
-      // Eğer kullanıcı Google Maps linki yapıştırdıysa doğrudan çöz ve rotayı başlat
-      if (q.startsWith('http://') || q.startsWith('https://')) {
-        const parsed = await tryParseGoogleMapsLink(q);
-        if (parsed && !isNaN(parsed.lat) && !isNaN(parsed.lng)) {
-          searchResults.classList.add('hidden');
-          searchInput.value = parsed.name;
-          if (state.viewerMode) {
-            sendRemoteDestinationChange(parsed.lat, parsed.lng, parsed.name);
-          } else {
-            setDestination(parsed.lat, parsed.lng, parsed.name);
-          }
-          return;
+      const resolved = await tryResolveDirectLocation(q);
+      if (resolved === 'BLOCKED_SHORT_URL') {
+        searchResults.classList.add('hidden');
+        return;
+      }
+      if (resolved && !isNaN(resolved.lat) && !isNaN(resolved.lng)) {
+        searchResults.classList.add('hidden');
+        searchInput.value = resolved.name;
+        if (state.viewerMode) {
+          sendRemoteDestinationChange(resolved.lat, resolved.lng, resolved.name);
+        } else {
+          setDestination(resolved.lat, resolved.lng, resolved.name);
         }
+        return;
       }
 
       searchTimeout = setTimeout(() => searchPlaces(q), 350);
@@ -804,8 +847,8 @@
 
     async function searchPlaces(query) {
       try {
-        const latBias = state.userPos ? state.userPos.lat : 50.1109;
-        const lngBias = state.userPos ? state.userPos.lng : 8.6821;
+        const latBias = state.userPos ? state.userPos.lat : DEFAULT_COORDS[0];
+        const lngBias = state.userPos ? state.userPos.lng : DEFAULT_COORDS[1];
 
         const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=${latBias}&lon=${lngBias}&limit=6`;
         let nomUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1`;
@@ -813,7 +856,7 @@
 
         const [photonRes, nomRes] = await Promise.allSettled([
           fetch(photonUrl).then(r => r.json()),
-          fetch(nomUrl, { headers: { 'Accept-Language': 'de,tr,en' } }).then(r => r.json())
+          fetch(nomUrl, { headers: { 'Accept-Language': 'tr,de,en' } }).then(r => r.json())
         ]);
 
         const combined = [];
@@ -870,7 +913,7 @@
     function renderSearchResults(items) {
       searchResults.innerHTML = '';
       if (!items.length) {
-        searchResults.innerHTML = `<div class="p-3 text-xs text-slate-400">Sonuç bulunamadı. Google Maps linkini doğrudan yapıştırabilirsiniz.</div>`;
+        searchResults.innerHTML = `<div class="p-3 text-xs text-slate-400">Sonuç bulunamadı. Plus Kodu (örn: 22G8+5X İstanbul) veya koordinat yapıştırabilirsiniz.</div>`;
         searchResults.classList.remove('hidden');
         return;
       }
@@ -930,13 +973,12 @@
       if (state.liveSharing) publishLiveLocation();
     }
 
-    // --- SAF YAYA ROTALAMA (4.5 km/s Ortalama Yürüyüş Hızı) ---
+    // --- SAF YAYA ROTALAMA ---
     async function calculateWalkingRoute() {
       const { lat: sLat, lng: sLng } = state.userPos;
       const { lat: dLat, lng: dLng } = state.destPos;
 
       try {
-        // Sadece yaya (foot) profili kullanılır
         const url = `https://router.project-osrm.org/route/v1/foot/${sLng},${sLat};${dLng},${dLat}?overview=full&geometries=geojson&steps=true`;
         const res = await fetch(url);
         const data = await res.json();
@@ -960,10 +1002,9 @@
 
         map.fitBounds(routePolyline.getBounds(), { padding: [70, 70] });
 
-        // Gerçekçi yaya süresi hesabı: 1.25 m/s (~4.5 km/saat)
         const distMeters = route.distance;
         const distKm = (distMeters / 1000).toFixed(2);
-        const walkMins = Math.max(1, Math.round(distMeters / 75)); // 75 metre/dakika
+        const walkMins = Math.max(1, Math.round(distMeters / 75));
         document.getElementById('total-dist-label').textContent = `${distKm} km`;
         document.getElementById('total-time-label').textContent = `~${walkMins} dk yürüyüş`;
 
@@ -997,7 +1038,6 @@
       const totalRem = calcDistance(state.userPos.lat, state.userPos.lng, state.destPos.lat, state.destPos.lng);
       state.directDestBearing = calcBearing(state.userPos.lat, state.userPos.lng, state.destPos.lat, state.destPos.lng);
 
-      // Kalan yaya mesafe ve süresini anlık güncelle
       document.getElementById('total-dist-label').textContent = formatDist(totalRem);
       document.getElementById('total-time-label').textContent = `~${Math.max(1, Math.round(totalRem / 75))} dk`;
 
@@ -1126,7 +1166,7 @@
       showToast('Pusula kalibrasyonu sıfırlandı.');
     });
 
-    // --- REDMI NOTE 13 PRO OPTİMİZE AR KAMERA ---
+    // --- AR KAMERA ---
     const btnToggleAR = document.getElementById('btn-toggle-ar');
     const arContainer = document.getElementById('ar-container');
     const mapEl = document.getElementById('map');
@@ -1398,7 +1438,7 @@
       showToast('Mesaj ve link kopyalandı! WhatsApp’tan yapıştırıp gönderebilirsin ❤️');
     }
 
-    // --- İZLEYİCİ MODU (VIEWER MODE) ---
+    // --- İZLEYİCİ MODU ---
     function enterViewerMode(trackId) {
       state.viewerMode = true;
       state.viewerSessionId = trackId;
@@ -1407,7 +1447,7 @@
       document.getElementById('bottom-controls').classList.add('hidden');
       document.getElementById('viewer-banner').classList.remove('hidden');
       document.getElementById('viewer-metrics').classList.remove('hidden');
-      searchInput.placeholder = 'Yeni adres ara veya Google Maps linki yapıştır...';
+      searchInput.placeholder = 'Yeni adres, Plus Kodu veya koordinat gir...';
 
       connectMQTT(() => {
         const topic = `arnav/live/${trackId}`;
@@ -1470,7 +1510,7 @@
     document.getElementById('btn-viewer-change-dest').addEventListener('click', () => {
       state.viewerChangingDest = !state.viewerChangingDest;
       if (state.viewerChangingDest) {
-        showToast('Haritada yeni hedefe dokun veya yukarıya adres/link gir.');
+        showToast('Haritada yeni hedefe dokun veya yukarıya adres/Plus Kodu gir.');
         searchInput.focus();
       } else {
         showToast('Haritadan hedef seçme iptal edildi.');
@@ -1481,7 +1521,7 @@
       window.location.href = window.location.pathname;
     });
 
-    // --- GİZLİ AYARLAR MODALI (/settings, #settings, ?settings) ---
+    // --- GİZLİ AYARLAR MODALI ---
     function openSettingsModal() {
       document.getElementById('input-gmaps-key').value = state.gmapsKey;
       document.getElementById('select-map-style').value = state.mapStyle;
