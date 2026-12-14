@@ -12,7 +12,6 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0f19; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #f8fafc; }
     
-    /* Harita ve Kamera Katmanları */
     #map { position: absolute; inset: 0; z-index: 10; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
     #map.mini-map {
       inset: auto 16px 115px auto;
@@ -30,7 +29,6 @@
     #ar-container { position: absolute; inset: 0; z-index: 20; display: none; background: #000; }
     #camera-feed { width: 100%; height: 100%; object-fit: cover; }
 
-    /* 3D AR Perspektif Ok ve Tabela */
     .ar-stage {
       position: absolute;
       inset: 0;
@@ -43,9 +41,9 @@
     }
     .ar-arrow-wrapper {
       transform-style: preserve-3d;
-      margin-top: 140px;
-      transition: transform 0.12s linear;
-      filter: drop-shadow(0 12px 24px rgba(249, 115, 22, 0.55));
+      margin-top: 150px;
+      will-change: transform;
+      filter: drop-shadow(0 12px 24px rgba(249, 115, 22, 0.6));
     }
     .ar-arrow-3d {
       transform: rotateX(58deg);
@@ -53,12 +51,12 @@
     }
     @keyframes pulseArrow {
       0%, 100% { transform: rotateX(58deg) scale(1); }
-      50% { transform: rotateX(58deg) scale(1.08); }
+      50% { transform: rotateX(58deg) scale(1.07); }
     }
     .ar-floating-sign {
       position: absolute;
-      top: 32%;
-      transition: transform 0.15s ease-out;
+      top: 31%;
+      will-change: transform;
       background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(10px);
       border: 2px solid #f97316;
@@ -71,7 +69,6 @@
       max-width: 82%;
     }
 
-    /* Kullanıcı ve Takipçi İkonları */
     .user-puck {
       width: 22px; height: 22px; background: #f97316; border: 3px solid #fff; border-radius: 50%;
       box-shadow: 0 0 15px rgba(249, 115, 22, 0.9); position: relative;
@@ -82,19 +79,28 @@
       border-bottom: 18px solid rgba(249, 115, 22, 0.75);
     }
 
-    /* Özel Scrollbar */
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
   </style>
 </head>
 <body>
 
-  <!-- HARİTA -->
   <div id="map"></div>
 
   <!-- AR KAMERA KATMANI -->
   <div id="ar-container">
     <video id="camera-feed" autoplay playsinline muted></video>
+    
+    <!-- Sağ Kenar Kamera Kontrolleri (Fener & Lens Değiştir) -->
+    <div id="ar-side-controls" class="fixed right-3.5 top-44 z-40 flex flex-col gap-2.5">
+      <button id="btn-torch" class="hidden w-11 h-11 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700 text-amber-400 flex items-center justify-center shadow-lg active:scale-95" title="Feneri Aç/Kapat">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+      </button>
+      <button id="btn-switch-lens" class="hidden w-11 h-11 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700 text-slate-200 text-xs font-bold flex items-center justify-center shadow-lg active:scale-95" title="Arka Lens Değiştir">
+        1x
+      </button>
+    </div>
+
     <div class="ar-stage">
       <div id="ar-sign" class="ar-floating-sign">
         <div id="ar-sign-icon" class="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center text-white shrink-0 font-bold text-xl">↑</div>
@@ -105,7 +111,7 @@
       </div>
 
       <div id="ar-arrow-wrap" class="ar-arrow-wrapper">
-        <svg class="ar-arrow-3d" width="140" height="140" viewBox="0 0 120 120" fill="none">
+        <svg class="ar-arrow-3d" width="144" height="144" viewBox="0 0 120 120" fill="none">
           <defs>
             <linearGradient id="arrowGrad" x1="60" y1="10" x2="60" y2="110" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#fb923c" />
@@ -118,18 +124,15 @@
     </div>
   </div>
 
-  <!-- ÜST ARAYÜZ: ARAMA VE YÖNLENDİRME KARTI -->
+  <!-- ÜST ARAYÜZ -->
   <div class="fixed top-0 inset-x-0 z-40 p-3 flex flex-col gap-2 pointer-events-none">
     
-    <!-- Arama Çubuğu -->
     <div id="search-bar-box" class="flex items-center gap-2 pointer-events-auto">
       <div class="relative flex-1">
         <input id="search-input" type="text" placeholder="Nereye gitmek istiyorsun? (Adres veya mekan)" 
           class="w-full bg-slate-900/95 backdrop-blur-md text-white placeholder-slate-400 text-sm rounded-2xl pl-10 pr-9 py-3.5 border border-slate-700/80 focus:outline-none focus:border-orange-500 shadow-xl" />
         <svg class="w-4 h-4 text-orange-500 absolute left-3.5 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         <button id="clear-search" class="hidden absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm font-bold">✕</button>
-        
-        <!-- Arama Sonuçları Listesi -->
         <div id="search-results" class="hidden absolute left-0 right-0 mt-1.5 bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-2xl shadow-2xl max-h-60 overflow-y-auto divide-y divide-slate-800 z-50"></div>
       </div>
 
@@ -142,7 +145,6 @@
       </button>
     </div>
 
-    <!-- Aktif Navigasyon Adım Kartı -->
     <div id="nav-banner" class="hidden pointer-events-auto bg-gradient-to-r from-orange-600 to-orange-500 text-white rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div id="nav-step-icon" class="w-12 h-12 rounded-xl bg-slate-950/30 flex items-center justify-center text-2xl font-black shrink-0">↑</div>
@@ -155,11 +157,10 @@
         </div>
       </div>
       <button id="btn-voice" class="p-2.5 rounded-xl bg-slate-950/25 hover:bg-slate-950/40 shrink-0" title="Sesli Yönlendirme">
-        <svg id="voice-icon-on" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
       </button>
     </div>
 
-    <!-- Canlı Takip İzleyici Bandı (Viewer Mode) -->
     <div id="viewer-banner" class="hidden pointer-events-auto bg-slate-900/95 border-2 border-emerald-500 text-white rounded-2xl p-3.5 shadow-2xl">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
@@ -189,7 +190,7 @@
 
   </div>
 
-  <!-- SİMÜLASYON PANELİ (Evde test etmek için) -->
+  <!-- SİMÜLASYON PANELİ -->
   <div id="sim-panel" class="hidden fixed bottom-28 left-3 right-3 z-40 bg-slate-900/95 backdrop-blur-md border border-orange-500/60 rounded-2xl p-3 shadow-2xl">
     <div class="flex items-center justify-between mb-2">
       <span class="text-xs font-bold text-orange-400 uppercase">Test / Simülasyon Kontrolü</span>
@@ -216,19 +217,16 @@
     </div>
 
     <div class="grid grid-cols-4 gap-2">
-      <!-- AR Kamera Aç/Kapat -->
       <button id="btn-toggle-ar" class="col-span-2 py-3 px-3 bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-bold text-sm rounded-2xl shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         <span id="btn-ar-text">Kamera (AR)</span>
       </button>
 
-      <!-- Canlı Takip Paylaş -->
       <button id="btn-share-live" class="py-3 px-2 bg-slate-800 hover:bg-slate-700 active:scale-95 text-emerald-400 border border-slate-700 font-semibold text-xs rounded-2xl flex flex-col items-center justify-center gap-0.5 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
         <span id="btn-live-text">Canlı Takip</span>
       </button>
 
-      <!-- Hedef Linki Gönder -->
       <button id="btn-share-dest" class="py-3 px-2 bg-slate-800 hover:bg-slate-700 active:scale-95 text-sky-400 border border-slate-700 font-semibold text-xs rounded-2xl flex flex-col items-center justify-center gap-0.5 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
         <span>Konum At</span>
@@ -240,7 +238,7 @@
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Navigasyon & Harita Ayarları</h3>
+        <h3 class="text-base font-bold text-white">Navigasyon & Kamera Ayarları</h3>
         <button id="close-settings" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
       </div>
 
@@ -259,6 +257,15 @@
         </select>
       </div>
 
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Pusula Yumuşatma (Redmi Sensör Filtresi)</label>
+        <select id="select-compass-smooth" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-orange-500">
+          <option value="0.22">Dengeli (Yürüyüş İçin Önerilen)</option>
+          <option value="0.45">Hızlı Tepki (Düşük Filtre)</option>
+          <option value="0.12">Ultra Pürüzsüz (Yüksek Filtre)</option>
+        </select>
+      </div>
+
       <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
         <div>
           <div class="text-xs font-semibold text-white">Evde Test / Simülasyon Modu</div>
@@ -271,20 +278,23 @@
     </div>
   </div>
 
-  <!-- BİLDİRİM TOAST -->
   <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-orange-500 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-2xl whitespace-nowrap"></div>
 
   <script>
-    // --- UYGULAMA DURUMU ---
     const state = {
-      userPos: null, // { lat, lng }
-      destPos: null, // { lat, lng, name }
-      heading: 0,    // Cihaz pusula açısı (0-360)
+      userPos: null,
+      destPos: null,
+      heading: 0,
+      smoothHeading: null,
+      smoothFactor: parseFloat(localStorage.getItem('ar_nav_smooth') || '0.22'),
       targetBearing: 0,
       routeCoords: [],
       routeSteps: [],
       currentStepIdx: 0,
       arActive: false,
+      torchOn: false,
+      backCameras: [],
+      currentCamIdx: 0,
       voiceEnabled: true,
       simMode: false,
       liveSharing: false,
@@ -297,7 +307,6 @@
       lastSpokenStep: -1
     };
 
-    // --- HARİTA KURULUMU (Leaflet + CartoDB - 403 Hatasız) ---
     const tileUrls = {
       dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
       voyager: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
@@ -328,7 +337,6 @@
     let destMarker = null;
     let routePolyline = null;
 
-    // --- YARDIMCI MATEMATİK & BİLDİRİM ---
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
@@ -369,7 +377,6 @@
       window.speechSynthesis.speak(utter);
     }
 
-    // --- KONUM GÜNCELLEME & PUSULA ---
     function updateUserPosition(lat, lng, centerMap = false) {
       state.userPos = { lat, lng };
       if (!userMarker) {
@@ -387,17 +394,30 @@
       }
     }
 
-    function updateHeading(deg) {
-      state.heading = (deg + 360) % 360;
+    // Dairesel Low-Pass Filtre (Redmi Note 13 Pro pusula titremesini önler)
+    function updateHeading(rawDeg, bypassFilter = false) {
+      const target = (rawDeg + 360) % 360;
+      if (bypassFilter || state.smoothHeading === null) {
+        state.smoothHeading = target;
+      } else {
+        let delta = target - state.smoothHeading;
+        if (delta > 180) delta -= 360;
+        if (delta < -180) delta += 360;
+        state.smoothHeading = (state.smoothHeading + delta * state.smoothFactor + 360) % 360;
+      }
+      state.heading = state.smoothHeading;
+
       const cone = document.getElementById('puck-cone');
       if (cone) cone.style.transform = `translateX(-50%) rotate(${state.heading}deg)`;
       updateARVisuals();
     }
 
-    // Cihaz Pusula Sensörü
     function initOrientationSensor() {
-      window.addEventListener('deviceorientationabsolute', handleOrientation, true);
-      window.addEventListener('deviceorientation', handleOrientation, true);
+      if ('ondeviceorientationabsolute' in window) {
+        window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+      } else {
+        window.addEventListener('deviceorientation', handleOrientation, true);
+      }
     }
 
     function handleOrientation(e) {
@@ -406,12 +426,12 @@
       if (e.webkitCompassHeading !== undefined) {
         compass = e.webkitCompassHeading;
       } else if (e.alpha !== null) {
-        compass = 360 - e.alpha;
+        // Android Chrome ekran dikey tutulduğunda gerçek kuzey hesabı
+        compass = (360 - e.alpha) % 360;
       }
       if (compass !== null) updateHeading(compass);
     }
 
-    // GPS İzleme
     function startGPS() {
       if (!navigator.geolocation) {
         showToast('Tarayıcı konum servisini desteklemiyor.');
@@ -422,22 +442,21 @@
           if (state.simMode || state.viewerMode) return;
           const firstFix = !state.userPos;
           updateUserPosition(pos.coords.latitude, pos.coords.longitude, firstFix);
-          if (pos.coords.heading !== null && !isNaN(pos.coords.heading)) {
+          // Yürürken GPS hareket yönü varsa ve hız > 0.8 m/s ise pusula ile destekle
+          if (pos.coords.speed && pos.coords.speed > 0.8 && pos.coords.heading !== null && !isNaN(pos.coords.heading)) {
             updateHeading(pos.coords.heading);
           }
         },
         (err) => {
-          console.warn('GPS Hatası:', err);
           if (!state.userPos) {
-            // Varsayılan başlangıç (İstanbul Kadıköy)
             updateUserPosition(40.9901, 29.0291, true);
           }
         },
-        { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
+        { enableHighAccuracy: true, maximumAge: 1500, timeout: 10000 }
       );
     }
 
-    // --- ARAMA & ROTA HESAPLAMA ---
+    // --- ARAMA & ROTA ---
     const searchInput = document.getElementById('search-input');
     const searchResults = document.getElementById('search-results');
     const clearSearchBtn = document.getElementById('clear-search');
@@ -462,7 +481,6 @@
 
     async function searchPlaces(query) {
       try {
-        // Nominatim OpenStreetMap Ücretsiz Adres Arama (Türkiye odaklı)
         const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=tr&limit=6&addressdetails=1`;
         const res = await fetch(url, { headers: { 'Accept-Language': 'tr' } });
         const data = await res.json();
@@ -497,7 +515,6 @@
       searchResults.classList.remove('hidden');
     }
 
-    // Haritaya uzun basarak / tıklayarak hedef seçme
     map.on('click', (e) => {
       if (state.viewerMode || state.arActive) return;
       const { lat, lng } = e.latlng;
@@ -524,14 +541,11 @@
       const { lat: dLat, lng: dLng } = state.destPos;
 
       try {
-        // OSRM Yaya (foot) Rota Servisi
         const url = `https://router.project-osrm.org/route/v1/foot/${sLng},${sLat};${dLng},${dLat}?overview=full&geometries=geojson&steps=true`;
         const res = await fetch(url);
         const data = await res.json();
 
-        if (data.code !== 'Ok' || !data.routes.length) {
-          throw new Error('Rota bulunamadı');
-        }
+        if (data.code !== 'Ok' || !data.routes.length) throw new Error('Rota yok');
 
         const route = data.routes[0];
         state.routeCoords = route.geometry.coordinates.map(c => [c[1], c[0]]);
@@ -593,7 +607,7 @@
 
       if (state.routeSteps.length > 0) {
         let step = state.routeSteps[state.currentStepIdx];
-        const mLoc = step.maneuver.location; // [lng, lat]
+        const mLoc = step.maneuver.location;
         let distToManeuver = calcDistance(state.userPos.lat, state.userPos.lng, mLoc[1], mLoc[0]);
 
         if (distToManeuver < 14 && state.currentStepIdx < state.routeSteps.length - 1) {
@@ -628,7 +642,7 @@
 
     function updateARVisuals() {
       let diff = (state.targetBearing - state.heading + 360) % 360;
-      if (diff > 180) diff -= 360; // -180 ile +180 arası sapma açısı
+      if (diff > 180) diff -= 360;
 
       const arrowWrap = document.getElementById('ar-arrow-wrap');
       const arSign = document.getElementById('ar-sign');
@@ -642,39 +656,153 @@
       }
     }
 
-    // --- AR KAMERA AÇ / KAPAT ---
+    // --- REDMI NOTE 13 PRO OPTİMİZE AR KAMERA & LENS YÖNETİMİ ---
     const btnToggleAR = document.getElementById('btn-toggle-ar');
     const arContainer = document.getElementById('ar-container');
     const mapEl = document.getElementById('map');
     const cameraFeed = document.getElementById('camera-feed');
+    const btnTorch = document.getElementById('btn-torch');
+    const btnSwitchLens = document.getElementById('btn-switch-lens');
     let cameraStream = null;
+
+    async function startOptimizedCamera(specificDeviceId = null) {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      state.torchOn = false;
+      btnTorch.classList.remove('bg-amber-500', 'text-slate-950');
+
+      const baseVideoConstraints = {
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        frameRate: { ideal: 30, max: 60 }
+      };
+
+      if (specificDeviceId) {
+        baseVideoConstraints.deviceId = { exact: specificDeviceId };
+      } else {
+        baseVideoConstraints.facingMode = { ideal: 'environment' };
+      }
+
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: baseVideoConstraints,
+        audio: false
+      });
+
+      // İlk açılışta Redmi Note 13 Pro'nun çoklu arka lenslerini tespit et (Ana 200MP 1x kamerayı seç)
+      if (!specificDeviceId && navigator.mediaDevices.enumerateDevices) {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const videoInputs = devices.filter(d => d.kind === 'videoinput');
+        const backCams = videoInputs.filter(d => {
+          const lbl = (d.label || '').toLowerCase();
+          return lbl.includes('back') || lbl.includes('rear') || lbl.includes('environment') || lbl.includes('0');
+        });
+
+        if (backCams.length > 0) {
+          // Makro veya ultra geniş lensleri sona at, ana lensi (camera2 0) öne al
+          backCams.sort((a, b) => {
+            const la = a.label.toLowerCase();
+            const lb = b.label.toLowerCase();
+            const scoreA = (la.includes('macro') || la.includes('wide') || la.includes('2')) ? 10 : 1;
+            const scoreB = (lb.includes('macro') || lb.includes('wide') || lb.includes('2')) ? 10 : 1;
+            return scoreA - scoreB;
+          });
+          state.backCameras = backCams;
+
+          const activeTrackId = cameraStream.getVideoTracks()[0]?.getSettings()?.deviceId;
+          if (backCams[0].deviceId && activeTrackId !== backCams[0].deviceId) {
+            return startOptimizedCamera(backCams[0].deviceId);
+          }
+        }
+      }
+
+      cameraFeed.srcObject = cameraStream;
+      const track = cameraStream.getVideoTracks()[0];
+
+      // Sürekli otomatik odaklama (Continuous AF) ve pozlama
+      if (track && track.getCapabilities) {
+        const caps = track.getCapabilities();
+        const advanced = [];
+        if (caps.focusMode && caps.focusMode.includes('continuous')) {
+          advanced.push({ focusMode: 'continuous' });
+        }
+        if (caps.exposureMode && caps.exposureMode.includes('continuous')) {
+          advanced.push({ exposureMode: 'continuous' });
+        }
+        if (advanced.length) {
+          try { await track.applyConstraints({ advanced }); } catch (e) {}
+        }
+
+        // Fener (Torch) desteği varsa butonu göster
+        btnTorch.classList.toggle('hidden', !caps.torch);
+      }
+
+      // Birden fazla arka lens bulunduysa geçiş butonunu göster
+      btnSwitchLens.classList.toggle('hidden', state.backCameras.length <= 1);
+    }
+
+    // Fener Aç / Kapat
+    btnTorch.addEventListener('click', async () => {
+      if (!cameraStream) return;
+      const track = cameraStream.getVideoTracks()[0];
+      if (!track) return;
+      try {
+        state.torchOn = !state.torchOn;
+        await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+        btnTorch.classList.toggle('bg-amber-500', state.torchOn);
+        btnTorch.classList.toggle('text-slate-950', state.torchOn);
+        showToast(state.torchOn ? 'Fener açıldı' : 'Fener kapatıldı');
+      } catch (e) {
+        showToast('Bu lenste fener desteklenmiyor.');
+      }
+    });
+
+    // Arka Lensler Arası Geçiş (1x / 0.6x)
+    btnSwitchLens.addEventListener('click', async () => {
+      if (state.backCameras.length <= 1) return;
+      state.currentCamIdx = (state.currentCamIdx + 1) % state.backCameras.length;
+      btnSwitchLens.textContent = state.currentCamIdx === 0 ? '1x' : `L${state.currentCamIdx + 1}`;
+      await startOptimizedCamera(state.backCameras[state.currentCamIdx].deviceId);
+      showToast('Kamera lensi değiştirildi');
+    });
+
+    // Ekrana dokununca odak tazeleme
+    arContainer.addEventListener('click', async (e) => {
+      if (e.target.closest('button') || !cameraStream) return;
+      const track = cameraStream.getVideoTracks()[0];
+      if (!track || !track.getCapabilities) return;
+      const caps = track.getCapabilities();
+      if (caps.focusMode && caps.focusMode.includes('continuous')) {
+        try {
+          await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+          showToast('Odak yenilendi');
+        } catch (err) {}
+      }
+    });
 
     btnToggleAR.addEventListener('click', async () => {
       if (!state.arActive) {
-        // iOS Pusula İzni
         if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
           try { await DeviceOrientationEvent.requestPermission(); } catch (e) {}
         }
         try {
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' } },
-            audio: false
-          });
-          cameraFeed.srcObject = cameraStream;
+          await startOptimizedCamera();
           arContainer.style.display = 'block';
           mapEl.classList.add('mini-map');
           setTimeout(() => map.invalidateSize(), 360);
           state.arActive = true;
           document.getElementById('btn-ar-text').textContent = 'Haritaya Dön';
-          showToast('AR Kamera açıldı. Telefonu yola doğru tutun.');
+          showToast('AR Kamera aktif. Telefonu yola tutun.');
         } catch (err) {
-          showToast('Kamera izni verilmedi veya HTTPS bağlantısı gerekli.');
+          showToast('Kamera başlatılamadı. Kamera iznini kontrol edin.');
         }
       } else {
         if (cameraStream) {
           cameraStream.getTracks().forEach(t => t.stop());
           cameraStream = null;
         }
+        state.torchOn = false;
         arContainer.style.display = 'none';
         mapEl.classList.remove('mini-map');
         setTimeout(() => map.invalidateSize(), 360);
@@ -683,7 +811,7 @@
       }
     });
 
-    // --- CANLI KONUM PAYLAŞIMI & İZLEME (WSS MQTT Köprüsü) ---
+    // --- CANLI KONUM PAYLAŞIMI & İZLEME ---
     function connectMQTT(onConnected) {
       if (state.mqttClient && state.mqttClient.connected) {
         onConnected();
@@ -700,7 +828,6 @@
       return Math.random().toString(36).substring(2, 8).toUpperCase();
     }
 
-    // Canlı Takip Linki Oluştur & Paylaş
     document.getElementById('btn-share-live').addEventListener('click', () => {
       if (!state.liveSharing) {
         state.liveSessionId = generateRoomCode();
@@ -734,7 +861,6 @@
       state.mqttClient.publish(topic, payload, { qos: 0, retain: true });
     }
 
-    // Hedef Konum Linki Paylaş
     document.getElementById('btn-share-dest').addEventListener('click', () => {
       const target = state.destPos || state.userPos;
       if (!target) {
@@ -757,7 +883,6 @@
       showToast('Link panoya kopyalandı! WhatsApp’tan yapıştırıp gönderebilirsiniz.');
     }
 
-    // URL Parametrelerini Kontrol Et (?track=XXXX veya ?dest=lat,lng)
     function checkUrlParams() {
       const params = new URLSearchParams(window.location.search);
       const trackId = params.get('track');
@@ -791,7 +916,7 @@
           try {
             const data = JSON.parse(message.toString());
             updateUserPosition(data.lat, data.lng, true);
-            updateHeading(data.heading || 0);
+            updateHeading(data.heading || 0, true);
 
             if (data.dest) {
               if (!destMarker) {
@@ -828,6 +953,7 @@
     document.getElementById('btn-settings').addEventListener('click', () => {
       document.getElementById('input-gmaps-key').value = state.gmapsKey;
       document.getElementById('select-map-style').value = state.mapStyle;
+      document.getElementById('select-compass-smooth').value = String(state.smoothFactor);
       document.getElementById('settings-modal').classList.remove('hidden');
     });
 
@@ -838,8 +964,10 @@
     document.getElementById('save-settings').addEventListener('click', () => {
       state.gmapsKey = document.getElementById('input-gmaps-key').value.trim();
       state.mapStyle = document.getElementById('select-map-style').value;
+      state.smoothFactor = parseFloat(document.getElementById('select-compass-smooth').value);
       localStorage.setItem('ar_nav_gmaps_key', state.gmapsKey);
       localStorage.setItem('ar_nav_map_style', state.mapStyle);
+      localStorage.setItem('ar_nav_smooth', String(state.smoothFactor));
 
       map.removeLayer(tileLayer);
       tileLayer = L.tileLayer(tileUrls[state.mapStyle], {
@@ -862,7 +990,7 @@
     document.getElementById('sim-heading-slider').addEventListener('input', (e) => {
       const val = parseInt(e.target.value, 10);
       document.getElementById('sim-heading-val').textContent = `${val}°`;
-      updateHeading(val);
+      updateHeading(val, true);
     });
 
     document.getElementById('btn-sim-step').addEventListener('click', () => {
@@ -873,7 +1001,6 @@
       updateUserPosition(state.userPos.lat + dLat, state.userPos.lng + dLng, true);
     });
 
-    // --- BAŞLATMA ---
     initOrientationSensor();
     startGPS();
     checkUrlParams();
