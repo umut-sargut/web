@@ -100,6 +100,18 @@
       font-size: 30px;
     }
 
+    /* Kalibrasyon Sonsuzluk (8) Animasyonu */
+    .figure-eight {
+      animation: fig8 2.4s infinite ease-in-out;
+    }
+    @keyframes fig8 {
+      0%   { transform: translate(0, 0) rotate(0deg); }
+      25%  { transform: translate(22px, -12px) rotate(25deg); }
+      50%  { transform: translate(0, 0) rotate(0deg); }
+      75%  { transform: translate(-22px, -12px) rotate(-25deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
     /* İlk Açılış Kalp & Seni Seviyorum Animasyonu */
     #love-splash {
       position: fixed;
@@ -176,8 +188,11 @@
   <div id="ar-container">
     <video id="camera-feed" autoplay playsinline muted></video>
     
-    <!-- Sağ Kenar Kamera Kontrolleri (Fener & Lens Değiştir) -->
+    <!-- Sağ Kenar Kamera & Kalibrasyon Kontrolleri -->
     <div id="ar-side-controls" class="fixed right-3.5 top-44 z-40 flex flex-col gap-2.5">
+      <button id="btn-calibrate-open" class="w-11 h-11 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-orange-500/70 text-orange-400 flex items-center justify-center shadow-lg active:scale-95" title="Yön Kalibrasyonu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.5 6.5l-2 5-5 2 2-5 5-2z"/></svg>
+      </button>
       <button id="btn-torch" class="hidden w-11 h-11 rounded-2xl bg-slate-900/85 backdrop-blur-md border border-slate-700 text-amber-400 flex items-center justify-center shadow-lg active:scale-95" title="Feneri Aç/Kapat">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
       </button>
@@ -191,7 +206,7 @@
       <div id="ar-sign" class="ar-floating-sign">
         <div id="ar-sign-icon" class="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center text-white shrink-0 font-bold text-xl">↑</div>
         <div>
-          <div id="ar-sign-dist" class="text-xs font-bold text-orange-400 uppercase tracking-wider">HEDEF YÖNÜ</div>
+          <div id="ar-sign-dist" class="text-xs font-bold text-orange-400 uppercase tracking-wider">YÜRÜYÜŞ YÖNÜ</div>
           <div id="ar-sign-text" class="text-sm font-semibold text-white leading-tight">Rota başlatıldı</div>
         </div>
       </div>
@@ -223,19 +238,35 @@
   <!-- ÜST ARAYÜZ -->
   <div class="fixed top-0 inset-x-0 z-40 p-3 flex flex-col gap-2 pointer-events-none">
     
-    <!-- Arama Çubuğu (Hem normal modda hem izleyici hedef değiştirme modunda kullanılır) -->
+    <!-- Arama Çubuğu (Adres, şirket veya Google Maps linki yapıştırılabilir) -->
     <div id="search-bar-box" class="flex items-center gap-2 pointer-events-auto">
       <div class="relative flex-1">
-        <input id="search-input" type="text" placeholder="Adres, şirket veya mekan ara..." 
+        <input id="search-input" type="text" placeholder="Adres, mekan veya Google Maps linki yapıştır..." 
           class="w-full bg-slate-900/95 backdrop-blur-md text-white placeholder-slate-400 text-sm rounded-2xl pl-10 pr-9 py-3.5 border border-slate-700/80 focus:outline-none focus:border-orange-500 shadow-xl" />
         <svg class="w-4 h-4 text-orange-500 absolute left-3.5 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         <button id="clear-search" class="hidden absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm font-bold">✕</button>
         <div id="search-results" class="hidden absolute left-0 right-0 mt-1.5 bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-2xl shadow-2xl max-h-60 overflow-y-auto divide-y divide-slate-800 z-50"></div>
       </div>
 
+      <button id="btn-calibrate-map" title="Yön Kalibrasyonu" class="p-3.5 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl text-slate-200 active:scale-95 shadow-xl">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2a10 10 0 100 20 10 10 0 000-20zm3.5 6.5l-2 5-5 2 2-5 5-2z"/></svg>
+      </button>
+
       <button id="btn-locate" title="Konuma Odaklan" class="p-3.5 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl text-orange-400 active:scale-95 shadow-xl">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06z"/></svg>
       </button>
+    </div>
+
+    <!-- Aktif Canlı Yayın Bilgi Bandı (Yayın açıkken durdurma ve tekrar paylaşma imkanı) -->
+    <div id="live-broadcaster-banner" class="hidden pointer-events-auto bg-emerald-950/95 border border-emerald-500/80 text-white rounded-2xl px-3.5 py-2.5 shadow-xl flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+        <span class="text-xs font-semibold text-emerald-200 truncate">Canlı konum yayını açık (#<span id="live-code-badge"></span>)</span>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-copy-live-again" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 rounded-xl text-xs font-bold text-white">Linki At</button>
+        <button id="btn-stop-live" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 rounded-xl text-xs font-bold text-white">Yayını Durdur</button>
+      </div>
     </div>
 
     <!-- Aktif Navigasyon Adım Kartı -->
@@ -247,7 +278,7 @@
             <span id="nav-step-dist" class="text-xl font-extrabold tracking-tight">0 m</span>
             <span class="text-[11px] font-bold uppercase opacity-85">sonra</span>
           </div>
-          <div id="nav-step-instruction" class="text-sm font-medium truncate">Rota hesaplanıyor...</div>
+          <div id="nav-step-instruction" class="text-sm font-medium truncate">Yaya rotası hesaplanıyor...</div>
         </div>
       </div>
       <button id="btn-voice" class="p-2.5 rounded-xl bg-slate-950/25 hover:bg-slate-950/40 shrink-0" title="Sesli Yönlendirme">
@@ -259,9 +290,9 @@
     <div id="viewer-banner" class="hidden pointer-events-auto bg-slate-900/95 border-2 border-emerald-500 text-white rounded-2xl p-3.5 shadow-2xl">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+          <span id="viewer-pulse-dot" class="w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
           <div class="min-w-0">
-            <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider">CANLI KONUM TAKİBİ AKTİF</div>
+            <div id="viewer-header-badge" class="text-xs font-bold text-emerald-400 uppercase tracking-wider">CANLI KONUM TAKİBİ AKTİF</div>
             <div id="viewer-status-text" class="text-sm font-semibold text-white truncate">Bağlantı bekleniyor...</div>
           </div>
         </div>
@@ -276,7 +307,7 @@
           <div id="viewer-rem-dist" class="text-xs font-bold text-orange-400">-</div>
         </div>
         <div class="bg-slate-950/60 rounded-xl p-1.5">
-          <div class="text-[10px] text-slate-400">TAHMİNİ SÜRE</div>
+          <div class="text-[10px] text-slate-400">YÜRÜME SÜRESİ</div>
           <div id="viewer-rem-time" class="text-xs font-bold text-white">-</div>
         </div>
         <div class="bg-slate-950/60 rounded-xl p-1.5">
@@ -288,7 +319,47 @@
 
   </div>
 
-  <!-- UZAKTAN HEDEF DEĞİŞİKLİĞİ ONAY MODALI (Sevgilinin ekranında çıkar) -->
+  <!-- YÖN (PUSULA) KALİBRASYON MODALI -->
+  <div id="calibrate-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Yön & Pusula Kalibrasyonu</h3>
+        <button id="close-calibrate" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
+      </div>
+
+      <div class="py-3 flex flex-col items-center">
+        <div class="figure-eight text-5xl mb-3">📱</div>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Telefonu elinizde havada <strong>8 işareti çizer gibi</strong> 2-3 kez çevirin veya aşağıdaki hızlı eşitlemeyi kullanın.
+        </p>
+      </div>
+
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 text-left space-y-2.5">
+        <div class="text-xs font-bold text-orange-400">Hızlı Yola Hizalama (Önerilen)</div>
+        <p class="text-[11px] text-slate-400 leading-normal">
+          Telefonu yürüyeceğiniz sokağın yönüne doğru tutun ve aşağıdaki butona basın; ok doğrudan önünüzdeki yola kilitlenir.
+        </p>
+        <button id="btn-align-to-route" class="w-full py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs rounded-xl shadow-lg">
+          Baktığım Yönü Yola Eşitle
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <span class="text-xs text-slate-400">Manuel Sapma Açısı:</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-offset-minus" class="px-3 py-1.5 bg-slate-800 rounded-lg text-xs font-bold">-15°</button>
+          <span id="cal-offset-val" class="text-xs font-mono text-orange-400 w-10 text-center">0°</span>
+          <button id="btn-offset-plus" class="px-3 py-1.5 bg-slate-800 rounded-lg text-xs font-bold">+15°</button>
+        </div>
+      </div>
+
+      <button id="btn-reset-calibration" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs rounded-xl">
+        Kalibrasyonu Sıfırla (0°)
+      </button>
+    </div>
+  </div>
+
+  <!-- UZAKTAN HEDEF DEĞİŞİKLİĞİ ONAY MODALI -->
   <div id="remote-dest-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-5">
     <div class="bg-slate-900 border-2 border-orange-500 rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center space-y-4">
       <div class="w-14 h-14 rounded-2xl bg-orange-500/20 border border-orange-500 text-orange-400 flex items-center justify-center text-3xl mx-auto">
@@ -322,7 +393,7 @@
   <div id="bottom-controls" class="fixed bottom-0 inset-x-0 z-40 p-3 bg-gradient-to-t from-slate-950 via-slate-950/95 to-transparent">
     <div id="route-summary-bar" class="hidden mb-2.5 px-3 py-2 bg-slate-900/90 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
       <div class="truncate pr-2">
-        <span class="text-slate-400">Hedef: </span>
+        <span class="text-slate-400">🚶 Hedef: </span>
         <span id="dest-label" class="font-semibold text-white">Seçilmedi</span>
       </div>
       <div class="flex items-center gap-3 shrink-0">
@@ -408,7 +479,9 @@
     const state = {
       userPos: null,
       destPos: null,
+      rawHeading: 0,
       heading: 0,
+      headingOffset: parseFloat(localStorage.getItem('ar_nav_heading_offset') || '0'),
       smoothHeading: null,
       smoothFactor: parseFloat(localStorage.getItem('ar_nav_smooth') || '0.22'),
       regionBias: localStorage.getItem('ar_nav_region') || 'global_smart',
@@ -442,7 +515,6 @@
       const container = document.getElementById('hearts-container');
       const params = new URLSearchParams(window.location.search);
 
-      // İzleyici modunda açılıyorsa bekleme yapmadan hemen kapat
       if (params.has('track')) {
         splash.remove();
         return;
@@ -494,7 +566,6 @@
     }
     applyMapLayer(state.mapStyle);
 
-    // Kullanıcı haritayı elle kaydırdığında veya yakınlaştırıp uzaklaştırdığında otomatik ortalamayı durdur
     map.on('dragstart zoomstart', () => {
       if (state.viewerMode) {
         state.viewerAutoFollow = false;
@@ -582,11 +653,13 @@
     }
 
     function updateHeading(rawDeg, bypassFilter = false) {
-      const target = (rawDeg + 360) % 360;
+      state.rawHeading = (rawDeg + 360) % 360;
+      const calibratedTarget = (state.rawHeading + state.headingOffset + 360) % 360;
+
       if (bypassFilter || state.smoothHeading === null) {
-        state.smoothHeading = target;
+        state.smoothHeading = calibratedTarget;
       } else {
-        let delta = target - state.smoothHeading;
+        let delta = calibratedTarget - state.smoothHeading;
         if (delta > 180) delta -= 360;
         if (delta < -180) delta += 360;
         state.smoothHeading = (state.smoothHeading + delta * state.smoothFactor + 360) % 360;
@@ -637,13 +710,66 @@
       );
     }
 
-    // --- HİBRİT İŞLETME & ADRES ARAMA (Photon POI + Nominatim) ---
+    // --- GOOGLE MAPS LINK ÇÖZÜCÜ ---
+    async function tryParseGoogleMapsLink(input) {
+      const trimmed = input.trim();
+      if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) return null;
+
+      // 1. Doğrudan URL içindeki !3dLAT!4dLNG (kesin mekan pini) veya @LAT,LNG desenini yakala
+      const pinMatch = trimmed.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+      if (pinMatch) {
+        return { lat: parseFloat(pinMatch[1]), lng: parseFloat(pinMatch[2]), name: extractPlaceNameFromUrl(trimmed) };
+      }
+
+      const atMatch = trimmed.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (atMatch) {
+        return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]), name: extractPlaceNameFromUrl(trimmed) };
+      }
+
+      const qMatch = trimmed.match(/[?&](?:q|query|ll|destination)=(-?\d+\.\d+)(?:%2C|,)(-?\d+\.\d+)/i);
+      if (qMatch) {
+        return { lat: parseFloat(qMatch[1]), lng: parseFloat(qMatch[2]), name: 'Google Maps Konumu' };
+      }
+
+      // 2. Kısa link (maps.app.goo.gl veya goo.gl/maps) ise yönlendirme hedefini çözmeyi dene
+      if (trimmed.includes('goo.gl') || trimmed.includes('maps.app')) {
+        try {
+          showToast('Google Maps kısa linki çözülüyor...');
+          const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(trimmed)}`;
+          const res = await fetch(proxyUrl);
+          const data = await res.json();
+          const finalUrl = data?.status?.url || '';
+          const htmlBody = data?.contents || '';
+
+          const resolvedPin = finalUrl.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || htmlBody.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+          if (resolvedPin) {
+            return { lat: parseFloat(resolvedPin[1]), lng: parseFloat(resolvedPin[2]), name: extractPlaceNameFromUrl(finalUrl) };
+          }
+          const resolvedAt = finalUrl.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || htmlBody.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+          if (resolvedAt) {
+            return { lat: parseFloat(resolvedAt[1]), lng: parseFloat(resolvedAt[2]), name: extractPlaceNameFromUrl(finalUrl) };
+          }
+        } catch (e) {}
+      }
+
+      return null;
+    }
+
+    function extractPlaceNameFromUrl(url) {
+      const placeMatch = url.match(/\/maps\/place\/([^\/\@\?]+)/);
+      if (placeMatch && placeMatch[1]) {
+        return decodeURIComponent(placeMatch[1].replace(/\+/g, ' '));
+      }
+      return 'Google Maps Konumu';
+    }
+
+    // --- HİBRİT İŞLETME, ADRES & GOOGLE MAPS LİNK ARAMA ---
     const searchInput = document.getElementById('search-input');
     const searchResults = document.getElementById('search-results');
     const clearSearchBtn = document.getElementById('clear-search');
     let searchTimeout = null;
 
-    searchInput.addEventListener('input', (e) => {
+    searchInput.addEventListener('input', async (e) => {
       const q = e.target.value.trim();
       clearSearchBtn.classList.toggle('hidden', q.length === 0);
       clearTimeout(searchTimeout);
@@ -651,6 +777,22 @@
         searchResults.classList.add('hidden');
         return;
       }
+
+      // Eğer kullanıcı Google Maps linki yapıştırdıysa doğrudan çöz ve rotayı başlat
+      if (q.startsWith('http://') || q.startsWith('https://')) {
+        const parsed = await tryParseGoogleMapsLink(q);
+        if (parsed && !isNaN(parsed.lat) && !isNaN(parsed.lng)) {
+          searchResults.classList.add('hidden');
+          searchInput.value = parsed.name;
+          if (state.viewerMode) {
+            sendRemoteDestinationChange(parsed.lat, parsed.lng, parsed.name);
+          } else {
+            setDestination(parsed.lat, parsed.lng, parsed.name);
+          }
+          return;
+        }
+      }
+
       searchTimeout = setTimeout(() => searchPlaces(q), 350);
     });
 
@@ -665,10 +807,7 @@
         const latBias = state.userPos ? state.userPos.lat : 50.1109;
         const lngBias = state.userPos ? state.userPos.lng : 8.6821;
 
-        // 1. Photon API (Şirketler, Teknoloji Merkezleri, Ofisler ve POI aramalarında çok daha başarılı)
         const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=${latBias}&lon=${lngBias}&limit=6`;
-        
-        // 2. Nominatim API (Tam sokak ve kapı numarası eşleşmeleri için yedek)
         let nomUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1`;
         if (state.regionBias === 'de_only') nomUrl += `&countrycodes=de`;
 
@@ -718,7 +857,6 @@
           });
         }
 
-        // Eğer kullanıcı konumu biliniyorsa yakın sonuçlara hafif öncelik ver, Almanya önceliği seçiliyse DE üstte kalsın
         if (state.regionBias === 'de_global') {
           combined.sort((a, b) => (a.countryCode === 'DE' ? 0 : 1) - (b.countryCode === 'DE' ? 0 : 1));
         }
@@ -732,7 +870,7 @@
     function renderSearchResults(items) {
       searchResults.innerHTML = '';
       if (!items.length) {
-        searchResults.innerHTML = `<div class="p-3 text-xs text-slate-400">Sonuç bulunamadı.</div>`;
+        searchResults.innerHTML = `<div class="p-3 text-xs text-slate-400">Sonuç bulunamadı. Google Maps linkini doğrudan yapıştırabilirsiniz.</div>`;
         searchResults.classList.remove('hidden');
         return;
       }
@@ -750,7 +888,6 @@
           searchResults.classList.add('hidden');
           searchInput.value = item.title;
 
-          // Eğer izleyici modundaysak ve sevgilinin hedefini değiştiriyorsak ona onay isteği gönder
           if (state.viewerMode) {
             sendRemoteDestinationChange(item.lat, item.lon, item.title);
           } else {
@@ -762,7 +899,6 @@
       searchResults.classList.remove('hidden');
     }
 
-    // Haritaya tıklayarak hedef seçme veya sevgilinin hedefini değiştirme
     map.on('click', (e) => {
       if (state.arActive) return;
       const { lat, lng } = e.latlng;
@@ -794,11 +930,13 @@
       if (state.liveSharing) publishLiveLocation();
     }
 
+    // --- SAF YAYA ROTALAMA (4.5 km/s Ortalama Yürüyüş Hızı) ---
     async function calculateWalkingRoute() {
       const { lat: sLat, lng: sLng } = state.userPos;
       const { lat: dLat, lng: dLng } = state.destPos;
 
       try {
+        // Sadece yaya (foot) profili kullanılır
         const url = `https://router.project-osrm.org/route/v1/foot/${sLng},${sLat};${dLng},${dLat}?overview=full&geometries=geojson&steps=true`;
         const res = await fetch(url);
         const data = await res.json();
@@ -816,20 +954,23 @@
           color: '#f97316',
           weight: 6,
           opacity: 0.9,
-          lineJoin: 'round'
+          lineJoin: 'round',
+          dashArray: '10, 8'
         }).addTo(map);
 
         map.fitBounds(routePolyline.getBounds(), { padding: [70, 70] });
 
-        const distKm = (route.distance / 1000).toFixed(2);
-        const mins = Math.max(1, Math.round(route.duration / 60));
+        // Gerçekçi yaya süresi hesabı: 1.25 m/s (~4.5 km/saat)
+        const distMeters = route.distance;
+        const distKm = (distMeters / 1000).toFixed(2);
+        const walkMins = Math.max(1, Math.round(distMeters / 75)); // 75 metre/dakika
         document.getElementById('total-dist-label').textContent = `${distKm} km`;
-        document.getElementById('total-time-label').textContent = `${mins} dk`;
+        document.getElementById('total-time-label').textContent = `~${walkMins} dk yürüyüş`;
 
         updateNavigationProgress();
         showToast('Yaya rotası oluşturuldu!');
       } catch (err) {
-        showToast('Rota hesaplanamadı, kuş uçuşu yön gösteriliyor.');
+        showToast('Yaya rotası hesaplanamadı, kuş uçuşu yön gösteriliyor.');
         state.routeCoords = [[sLat, sLng], [dLat, dLng]];
         state.targetBearing = calcBearing(sLat, sLng, dLat, dLng);
         updateARVisuals();
@@ -847,7 +988,7 @@
       if (mod.includes('left')) return { icon: '↰', text: `Sola dönün${road}` };
       if (mod.includes('right')) return { icon: '↱', text: `Sağa dönün${road}` };
       if (mod.includes('uturn')) return { icon: '↶', text: `Geri dönün${road}` };
-      return { icon: '↑', text: `Düz devam edin${road}` };
+      return { icon: '↑', text: `Düz yürüyün${road}` };
     }
 
     function updateNavigationProgress() {
@@ -856,7 +997,10 @@
       const totalRem = calcDistance(state.userPos.lat, state.userPos.lng, state.destPos.lat, state.destPos.lng);
       state.directDestBearing = calcBearing(state.userPos.lat, state.userPos.lng, state.destPos.lat, state.destPos.lng);
 
-      // Hedefe 65 metreden az kaldıysa AR kamerada hedef işaretçisini hazırla
+      // Kalan yaya mesafe ve süresini anlık güncelle
+      document.getElementById('total-dist-label').textContent = formatDist(totalRem);
+      document.getElementById('total-time-label').textContent = `~${Math.max(1, Math.round(totalRem / 75))} dk`;
+
       const beaconEl = document.getElementById('ar-dest-beacon');
       if (totalRem <= 65) {
         beaconEl.style.display = 'flex';
@@ -936,6 +1080,51 @@
         beaconEl.style.transform = `translateX(${bx}px)`;
       }
     }
+
+    // --- YÖN (PUSULA) KALİBRASYONU ---
+    function openCalibrateModal() {
+      document.getElementById('cal-offset-val').textContent = `${Math.round(state.headingOffset)}°`;
+      document.getElementById('calibrate-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-calibrate-open').addEventListener('click', openCalibrateModal);
+    document.getElementById('btn-calibrate-map').addEventListener('click', openCalibrateModal);
+    document.getElementById('close-calibrate').addEventListener('click', () => {
+      document.getElementById('calibrate-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-align-to-route').addEventListener('click', () => {
+      const desiredBearing = state.destPos ? state.targetBearing : 0;
+      state.headingOffset = (desiredBearing - state.rawHeading + 360) % 360;
+      if (state.headingOffset > 180) state.headingOffset -= 360;
+      localStorage.setItem('ar_nav_heading_offset', String(state.headingOffset));
+      updateHeading(state.rawHeading, true);
+      document.getElementById('cal-offset-val').textContent = `${Math.round(state.headingOffset)}°`;
+      document.getElementById('calibrate-modal').classList.add('hidden');
+      showToast('Yön baktığınız yola göre kalibre edildi!');
+    });
+
+    document.getElementById('btn-offset-minus').addEventListener('click', () => {
+      state.headingOffset = ((state.headingOffset - 15 + 540) % 360) - 180;
+      localStorage.setItem('ar_nav_heading_offset', String(state.headingOffset));
+      document.getElementById('cal-offset-val').textContent = `${Math.round(state.headingOffset)}°`;
+      updateHeading(state.rawHeading, true);
+    });
+
+    document.getElementById('btn-offset-plus').addEventListener('click', () => {
+      state.headingOffset = ((state.headingOffset + 15 + 540) % 360) - 180;
+      localStorage.setItem('ar_nav_heading_offset', String(state.headingOffset));
+      document.getElementById('cal-offset-val').textContent = `${Math.round(state.headingOffset)}°`;
+      updateHeading(state.rawHeading, true);
+    });
+
+    document.getElementById('btn-reset-calibration').addEventListener('click', () => {
+      state.headingOffset = 0;
+      localStorage.setItem('ar_nav_heading_offset', '0');
+      document.getElementById('cal-offset-val').textContent = '0°';
+      updateHeading(state.rawHeading, true);
+      showToast('Pusula kalibrasyonu sıfırlandı.');
+    });
 
     // --- REDMI NOTE 13 PRO OPTİMİZE AR KAMERA ---
     const btnToggleAR = document.getElementById('btn-toggle-ar');
@@ -1070,7 +1259,7 @@
       }
     });
 
-    // --- CANLI KONUM PAYLAŞIMI, İZLEME & UZAKTAN HEDEF DEĞİŞTİRME ---
+    // --- CANLI KONUM PAYLAŞIMI, DURDURMA & UZAKTAN HEDEF DEĞİŞTİRME ---
     function connectMQTT(onConnected) {
       if (state.mqttClient && state.mqttClient.connected) {
         onConnected();
@@ -1087,49 +1276,71 @@
       return Math.random().toString(36).substring(2, 8).toUpperCase();
     }
 
+    function startLiveBroadcast() {
+      state.liveSessionId = generateRoomCode();
+      state.liveSharing = true;
+      document.getElementById('btn-live-text').textContent = 'Yayını Durdur';
+      document.getElementById('btn-share-live').classList.add('border-rose-500', 'text-rose-400', 'bg-rose-950/40');
+      document.getElementById('btn-share-live').classList.remove('text-emerald-400');
+      document.getElementById('live-code-badge').textContent = state.liveSessionId;
+      document.getElementById('live-broadcaster-banner').classList.remove('hidden');
+
+      connectMQTT(() => {
+        const cmdTopic = `arnav/cmd/${state.liveSessionId}`;
+        state.mqttClient.subscribe(cmdTopic);
+        state.mqttClient.on('message', (t, msg) => {
+          if (t !== cmdTopic) return;
+          try {
+            const cmd = JSON.parse(msg.toString());
+            if (cmd.type === 'CHANGE_DEST' && cmd.dest) {
+              state.pendingRemoteDest = cmd.dest;
+              document.getElementById('remote-dest-name').textContent = `"${cmd.dest.name}"`;
+              document.getElementById('remote-dest-modal').classList.remove('hidden');
+              speakTR(`Sevgiliniz gideceğiniz konumu ${cmd.dest.name} ile değiştirdi. Onaylıyor musunuz?`);
+            }
+          } catch (e) {}
+        });
+
+        publishLiveLocation();
+        sendLiveShareMessage();
+      });
+    }
+
+    function stopLiveBroadcast() {
+      if (state.mqttClient && state.mqttClient.connected && state.liveSessionId) {
+        const topic = `arnav/live/${state.liveSessionId}`;
+        state.mqttClient.publish(topic, JSON.stringify({ stopped: true, ts: Date.now() }), { qos: 0, retain: true });
+      }
+      state.liveSharing = false;
+      state.liveSessionId = null;
+      document.getElementById('btn-live-text').textContent = 'Canlı Takip';
+      document.getElementById('btn-share-live').classList.remove('border-rose-500', 'text-rose-400', 'bg-rose-950/40');
+      document.getElementById('btn-share-live').classList.add('text-emerald-400');
+      document.getElementById('live-broadcaster-banner').classList.add('hidden');
+      showToast('Canlı konum yayını durduruldu.');
+    }
+
+    function sendLiveShareMessage() {
+      if (!state.liveSessionId) return;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?track=${state.liveSessionId}`;
+      shareLink(
+        shareUrl,
+        'Canlı Yol Takip Linkim ❤️',
+        'Sevgilim şu an yoldayım, nereye gittiğimi ve nerede olduğumu buradan anlık takip edebilirsin ❤️:'
+      );
+    }
+
     document.getElementById('btn-share-live').addEventListener('click', () => {
       if (!state.liveSharing) {
-        state.liveSessionId = generateRoomCode();
-        state.liveSharing = true;
-        document.getElementById('btn-live-text').textContent = 'Yayında ●';
-        document.getElementById('btn-share-live').classList.add('border-emerald-500', 'bg-emerald-950/50');
-
-        connectMQTT(() => {
-          // Karşı taraf hedef değiştirmek isterse komut kanalını dinle
-          const cmdTopic = `arnav/cmd/${state.liveSessionId}`;
-          state.mqttClient.subscribe(cmdTopic);
-          state.mqttClient.on('message', (t, msg) => {
-            if (t !== cmdTopic) return;
-            try {
-              const cmd = JSON.parse(msg.toString());
-              if (cmd.type === 'CHANGE_DEST' && cmd.dest) {
-                state.pendingRemoteDest = cmd.dest;
-                document.getElementById('remote-dest-name').textContent = `"${cmd.dest.name}"`;
-                document.getElementById('remote-dest-modal').classList.remove('hidden');
-                speakTR(`Sevgiliniz gideceğiniz konumu ${cmd.dest.name} ile değiştirdi. Onaylıyor musunuz?`);
-              }
-            } catch (e) {}
-          });
-
-          publishLiveLocation();
-          const shareUrl = `${window.location.origin}${window.location.pathname}?track=${state.liveSessionId}`;
-          shareLink(
-            shareUrl,
-            'Canlı Yol Takip Linkim ❤️',
-            'Sevgilim şu an yoldayım, nereye gittiğimi ve nerede olduğumu buradan anlık takip edebilirsin ❤️:'
-          );
-        });
+        startLiveBroadcast();
       } else {
-        const shareUrl = `${window.location.origin}${window.location.pathname}?track=${state.liveSessionId}`;
-        shareLink(
-          shareUrl,
-          'Canlı Yol Takip Linkim ❤️',
-          'Sevgilim şu an yoldayım, nereye gittiğimi ve nerede olduğumu buradan anlık takip edebilirsin ❤️:'
-        );
+        stopLiveBroadcast();
       }
     });
 
-    // Uzaktan gelen hedef değişikliğini onayla / reddet
+    document.getElementById('btn-stop-live').addEventListener('click', stopLiveBroadcast);
+    document.getElementById('btn-copy-live-again').addEventListener('click', sendLiveShareMessage);
+
     document.getElementById('btn-accept-remote-dest').addEventListener('click', () => {
       document.getElementById('remote-dest-modal').classList.add('hidden');
       if (state.pendingRemoteDest) {
@@ -1147,7 +1358,7 @@
     });
 
     function publishLiveLocation() {
-      if (!state.mqttClient || !state.mqttClient.connected || !state.userPos) return;
+      if (!state.mqttClient || !state.mqttClient.connected || !state.userPos || !state.liveSharing) return;
       const topic = `arnav/live/${state.liveSessionId}`;
       const payload = JSON.stringify({
         lat: state.userPos.lat,
@@ -1193,11 +1404,10 @@
       state.viewerSessionId = trackId;
       state.viewerAutoFollow = true;
 
-      // İzleyici modunda arama çubuğu hedef değiştirme için açık kalır, alt bar gizlenir
       document.getElementById('bottom-controls').classList.add('hidden');
       document.getElementById('viewer-banner').classList.remove('hidden');
       document.getElementById('viewer-metrics').classList.remove('hidden');
-      searchInput.placeholder = 'Sevgilinin hedefini değiştirmek için adres ara...';
+      searchInput.placeholder = 'Yeni adres ara veya Google Maps linki yapıştır...';
 
       connectMQTT(() => {
         const topic = `arnav/live/${trackId}`;
@@ -1208,6 +1418,19 @@
           if (t !== topic) return;
           try {
             const data = JSON.parse(message.toString());
+            if (data.stopped) {
+              document.getElementById('viewer-header-badge').textContent = 'YAYIN SONLANDIRILDI';
+              document.getElementById('viewer-header-badge').classList.replace('text-emerald-400', 'text-rose-400');
+              document.getElementById('viewer-pulse-dot').classList.replace('bg-emerald-400', 'bg-rose-500');
+              document.getElementById('viewer-pulse-dot').classList.remove('animate-ping');
+              document.getElementById('viewer-status-text').textContent = 'Sevgiliniz canlı konum paylaşımını durdurdu.';
+              return;
+            }
+
+            document.getElementById('viewer-header-badge').textContent = 'CANLI KONUM TAKİBİ AKTİF';
+            document.getElementById('viewer-header-badge').classList.replace('text-rose-400', 'text-emerald-400');
+            document.getElementById('viewer-pulse-dot').classList.replace('bg-rose-500', 'bg-emerald-400');
+
             updateUserPosition(data.lat, data.lng, true);
             updateHeading(data.heading || 0, true);
 
@@ -1219,7 +1442,7 @@
               }
               document.getElementById('viewer-status-text').textContent = `Hedef: ${data.dest.name}`;
             } else {
-              document.getElementById('viewer-status-text').textContent = 'Canlı hareket halinde';
+              document.getElementById('viewer-status-text').textContent = 'Canlı yürüyüş halinde';
             }
 
             document.getElementById('viewer-rem-dist').textContent = data.remDist || '-';
@@ -1231,7 +1454,6 @@
       });
     }
 
-    // İzleyicinin karşı tarafa hedef değişikliği göndermesi
     function sendRemoteDestinationChange(lat, lng, name) {
       if (!state.mqttClient || !state.mqttClient.connected || !state.viewerSessionId) {
         showToast('Canlı bağlantı kurulamadı.');
@@ -1248,7 +1470,7 @@
     document.getElementById('btn-viewer-change-dest').addEventListener('click', () => {
       state.viewerChangingDest = !state.viewerChangingDest;
       if (state.viewerChangingDest) {
-        showToast('Haritada yeni hedefe dokun veya yukarıdan adres ara.');
+        showToast('Haritada yeni hedefe dokun veya yukarıya adres/link gir.');
         searchInput.focus();
       } else {
         showToast('Haritadan hedef seçme iptal edildi.');
@@ -1296,7 +1518,6 @@
       }
     });
 
-    // Konum butonuna basıldığında izleyici modunda da otomatik takibi tekrar açıp ortalar
     document.getElementById('btn-locate').addEventListener('click', () => {
       if (state.viewerMode) state.viewerAutoFollow = true;
       if (state.userPos) map.setView([state.userPos.lat, state.userPos.lng], 17);
