@@ -12,7 +12,7 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0f19; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #f8fafc; }
     
-    #map { position: absolute; inset: 0; z-index: 10; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); }
+    #map { position: absolute; inset: 0; z-index: 10; transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); background: #0f172a; }
     #map.mini-map {
       inset: auto 16px 115px auto;
       width: 132px;
@@ -25,6 +25,11 @@
     }
     #map.mini-map .leaflet-control-attribution,
     #map.mini-map .leaflet-control-zoom { display: none !important; }
+
+    /* Koyu tema için Esri haritasını şık gece moduna uyarlayan filtre */
+    .dark-map-tiles {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+    }
 
     #ar-container { position: absolute; inset: 0; z-index: 20; display: none; background: #000; }
     #camera-feed { width: 100%; height: 100%; object-fit: cover; }
@@ -124,7 +129,7 @@
     </div>
   </div>
 
-  <!-- ÜST ARAYÜZ -->
+  <!-- ÜST ARAYÜZ (Ayarlar butonu kaldırıldı, URL sonuna /settings, #settings veya ?settings yazınca açılır) -->
   <div class="fixed top-0 inset-x-0 z-40 p-3 flex flex-col gap-2 pointer-events-none">
     
     <div id="search-bar-box" class="flex items-center gap-2 pointer-events-auto">
@@ -138,10 +143,6 @@
 
       <button id="btn-locate" title="Konumuma Git" class="p-3.5 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl text-orange-400 active:scale-95 shadow-xl">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06z"/></svg>
-      </button>
-
-      <button id="btn-settings" title="Ayarlar & API" class="p-3.5 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl text-slate-200 active:scale-95 shadow-xl">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
       </button>
     </div>
 
@@ -234,7 +235,7 @@
     </div>
   </div>
 
-  <!-- AYARLAR MODALI -->
+  <!-- GİZLİ AYARLAR MODALI (/settings veya ?settings ile açılır) -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
@@ -250,10 +251,11 @@
       </div>
 
       <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1">Ücretsiz Harita Görünümü</label>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Harita Görünümü</label>
         <select id="select-map-style" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-orange-500">
-          <option value="dark">CartoDB Dark Matter (Gece / Koyu Tema)</option>
-          <option value="voyager">CartoDB Voyager (Açık / Detaylı Sokak)</option>
+          <option value="esri_dark">Koyu Sokak Haritası (Gece Modu - Önerilen)</option>
+          <option value="esri_light">Açık Sokak Haritası (Gündüz Modu)</option>
+          <option value="esri_sat">Uydu Görünümü (Esri World Imagery)</option>
         </select>
       </div>
 
@@ -303,21 +305,35 @@
       viewerSessionId: null,
       mqttClient: null,
       gmapsKey: localStorage.getItem('ar_nav_gmaps_key') || '',
-      mapStyle: localStorage.getItem('ar_nav_map_style') || 'dark',
+      mapStyle: localStorage.getItem('ar_nav_map_style') || 'esri_dark',
       lastSpokenStep: -1
     };
 
-    const tileUrls = {
-      dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-      voyager: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png'
+    // --- API KEY GEREKTİRMEYEN YÜKSEK KALİTE HARİTA KATMANLARI ---
+    const mapConfigs = {
+      esri_dark: {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        options: { attribution: '&copy; Esri & OpenStreetMap', maxZoom: 19, className: 'dark-map-tiles' }
+      },
+      esri_light: {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        options: { attribution: '&copy; Esri & OpenStreetMap', maxZoom: 19 }
+      },
+      esri_sat: {
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        options: { attribution: '&copy; Esri World Imagery', maxZoom: 19 }
+      }
     };
 
     const map = L.map('map', { zoomControl: false }).setView([41.0256, 29.0155], 15);
-    let tileLayer = L.tileLayer(tileUrls[state.mapStyle], {
-      attribution: '&copy; OpenStreetMap &copy; CARTO',
-      subdomains: 'abcd',
-      maxZoom: 20
-    }).addTo(map);
+    let tileLayer = null;
+
+    function applyMapLayer(styleKey) {
+      if (tileLayer) map.removeLayer(tileLayer);
+      const cfg = mapConfigs[styleKey] || mapConfigs.esri_dark;
+      tileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
+    }
+    applyMapLayer(state.mapStyle);
 
     const userIcon = L.divIcon({
       className: '',
@@ -394,7 +410,6 @@
       }
     }
 
-    // Dairesel Low-Pass Filtre (Redmi Note 13 Pro pusula titremesini önler)
     function updateHeading(rawDeg, bypassFilter = false) {
       const target = (rawDeg + 360) % 360;
       if (bypassFilter || state.smoothHeading === null) {
@@ -426,7 +441,6 @@
       if (e.webkitCompassHeading !== undefined) {
         compass = e.webkitCompassHeading;
       } else if (e.alpha !== null) {
-        // Android Chrome ekran dikey tutulduğunda gerçek kuzey hesabı
         compass = (360 - e.alpha) % 360;
       }
       if (compass !== null) updateHeading(compass);
@@ -442,7 +456,6 @@
           if (state.simMode || state.viewerMode) return;
           const firstFix = !state.userPos;
           updateUserPosition(pos.coords.latitude, pos.coords.longitude, firstFix);
-          // Yürürken GPS hareket yönü varsa ve hız > 0.8 m/s ise pusula ile destekle
           if (pos.coords.speed && pos.coords.speed > 0.8 && pos.coords.heading !== null && !isNaN(pos.coords.heading)) {
             updateHeading(pos.coords.heading);
           }
@@ -690,7 +703,6 @@
         audio: false
       });
 
-      // İlk açılışta Redmi Note 13 Pro'nun çoklu arka lenslerini tespit et (Ana 200MP 1x kamerayı seç)
       if (!specificDeviceId && navigator.mediaDevices.enumerateDevices) {
         const devices = await navigator.mediaDevices.enumerateDevices();
         const videoInputs = devices.filter(d => d.kind === 'videoinput');
@@ -700,7 +712,6 @@
         });
 
         if (backCams.length > 0) {
-          // Makro veya ultra geniş lensleri sona at, ana lensi (camera2 0) öne al
           backCams.sort((a, b) => {
             const la = a.label.toLowerCase();
             const lb = b.label.toLowerCase();
@@ -720,7 +731,6 @@
       cameraFeed.srcObject = cameraStream;
       const track = cameraStream.getVideoTracks()[0];
 
-      // Sürekli otomatik odaklama (Continuous AF) ve pozlama
       if (track && track.getCapabilities) {
         const caps = track.getCapabilities();
         const advanced = [];
@@ -733,16 +743,12 @@
         if (advanced.length) {
           try { await track.applyConstraints({ advanced }); } catch (e) {}
         }
-
-        // Fener (Torch) desteği varsa butonu göster
         btnTorch.classList.toggle('hidden', !caps.torch);
       }
 
-      // Birden fazla arka lens bulunduysa geçiş butonunu göster
       btnSwitchLens.classList.toggle('hidden', state.backCameras.length <= 1);
     }
 
-    // Fener Aç / Kapat
     btnTorch.addEventListener('click', async () => {
       if (!cameraStream) return;
       const track = cameraStream.getVideoTracks()[0];
@@ -758,7 +764,6 @@
       }
     });
 
-    // Arka Lensler Arası Geçiş (1x / 0.6x)
     btnSwitchLens.addEventListener('click', async () => {
       if (state.backCameras.length <= 1) return;
       state.currentCamIdx = (state.currentCamIdx + 1) % state.backCameras.length;
@@ -767,7 +772,6 @@
       showToast('Kamera lensi değiştirildi');
     });
 
-    // Ekrana dokununca odak tazeleme
     arContainer.addEventListener('click', async (e) => {
       if (e.target.closest('button') || !cameraStream) return;
       const track = cameraStream.getVideoTracks()[0];
@@ -883,11 +887,26 @@
       showToast('Link panoya kopyalandı! WhatsApp’tan yapıştırıp gönderebilirsiniz.');
     }
 
+    // --- GİZLİ AYARLAR MODALI YÖNETİMİ (/settings, #settings, ?settings) ---
+    function openSettingsModal() {
+      document.getElementById('input-gmaps-key').value = state.gmapsKey;
+      document.getElementById('select-map-style').value = state.mapStyle;
+      document.getElementById('select-compass-smooth').value = String(state.smoothFactor);
+      document.getElementById('settings-modal').classList.remove('hidden');
+    }
+
     function checkUrlParams() {
       const params = new URLSearchParams(window.location.search);
       const trackId = params.get('track');
       const destParam = params.get('dest');
       const nameParam = params.get('name');
+      const pathLower = window.location.pathname.toLowerCase();
+      const hashLower = window.location.hash.toLowerCase();
+
+      // URL'de /settings, #settings veya ?settings varsa ayarlar penceresini aç
+      if (params.has('settings') || pathLower.endsWith('/settings') || hashLower.includes('settings')) {
+        openSettingsModal();
+      }
 
       if (trackId) {
         enterViewerMode(trackId);
@@ -898,6 +917,12 @@
         }
       }
     }
+
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash.toLowerCase().includes('settings')) {
+        openSettingsModal();
+      }
+    });
 
     function enterViewerMode(trackId) {
       state.viewerMode = true;
@@ -940,7 +965,7 @@
       window.location.href = window.location.pathname;
     });
 
-    // --- SİMÜLASYON & AYARLAR ---
+    // --- SİMÜLASYON & AYARLAR KAYDET ---
     document.getElementById('btn-locate').addEventListener('click', () => {
       if (state.userPos) map.setView([state.userPos.lat, state.userPos.lng], 17);
     });
@@ -950,15 +975,11 @@
       showToast(state.voiceEnabled ? 'Sesli yönlendirme açık' : 'Sesli yönlendirme sessize alındı');
     });
 
-    document.getElementById('btn-settings').addEventListener('click', () => {
-      document.getElementById('input-gmaps-key').value = state.gmapsKey;
-      document.getElementById('select-map-style').value = state.mapStyle;
-      document.getElementById('select-compass-smooth').value = String(state.smoothFactor);
-      document.getElementById('settings-modal').classList.remove('hidden');
-    });
-
     document.getElementById('close-settings').addEventListener('click', () => {
       document.getElementById('settings-modal').classList.add('hidden');
+      if (window.location.hash.toLowerCase().includes('settings')) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
     });
 
     document.getElementById('save-settings').addEventListener('click', () => {
@@ -969,14 +990,12 @@
       localStorage.setItem('ar_nav_map_style', state.mapStyle);
       localStorage.setItem('ar_nav_smooth', String(state.smoothFactor));
 
-      map.removeLayer(tileLayer);
-      tileLayer = L.tileLayer(tileUrls[state.mapStyle], {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        subdomains: 'abcd',
-        maxZoom: 20
-      }).addTo(map);
+      applyMapLayer(state.mapStyle);
 
       document.getElementById('settings-modal').classList.add('hidden');
+      if (window.location.hash.toLowerCase().includes('settings')) {
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
       showToast('Ayarlar kaydedildi.');
     });
 
