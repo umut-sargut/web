@@ -26,7 +26,6 @@
     #map.mini-map .leaflet-control-attribution,
     #map.mini-map .leaflet-control-zoom { display: none !important; }
 
-    /* Koyu tema için Esri haritasını şık gece moduna uyarlayan filtre */
     .dark-map-tiles {
       filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
     }
@@ -46,7 +45,7 @@
     }
     .ar-arrow-wrapper {
       transform-style: preserve-3d;
-      margin-top: 150px;
+      margin-top: 165px;
       will-change: transform;
       filter: drop-shadow(0 12px 24px rgba(249, 115, 22, 0.6));
     }
@@ -60,7 +59,7 @@
     }
     .ar-floating-sign {
       position: absolute;
-      top: 31%;
+      top: 29%;
       will-change: transform;
       background: rgba(15, 23, 42, 0.88);
       backdrop-filter: blur(10px);
@@ -71,7 +70,76 @@
       align-items: center;
       gap: 12px;
       box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      max-width: 82%;
+      max-width: 84%;
+    }
+
+    /* AR Kamerada Hedef Konum İşaretçisi (Beacon) */
+    .ar-dest-beacon {
+      position: absolute;
+      top: 44%;
+      will-change: transform;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      animation: beaconBounce 1.4s infinite ease-in-out;
+    }
+    @keyframes beaconBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .beacon-ring {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(16,185,129,0.55) 0%, rgba(16,185,129,0.15) 70%);
+      border: 3px solid #10b981;
+      box-shadow: 0 0 30px #10b981, inset 0 0 15px #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+
+    /* İlk Açılış Kalp & Seni Seviyorum Animasyonu */
+    #love-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at center, #1e1b2e 0%, #090d16 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+    #love-splash.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .floating-heart {
+      position: absolute;
+      bottom: -50px;
+      animation: floatUp linear forwards;
+      user-select: none;
+      pointer-events: none;
+      filter: drop-shadow(0 4px 12px rgba(244, 63, 94, 0.5));
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.7) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 0.95; }
+      100% { transform: translateY(-115vh) scale(1.25) rotate(25deg); opacity: 0; }
+    }
+    .love-pulse {
+      animation: heartBeat 1.3s infinite ease-in-out;
+    }
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.12); }
+      50% { transform: scale(0.98); }
+      75% { transform: scale(1.08); }
     }
 
     .user-puck {
@@ -90,6 +158,18 @@
 </head>
 <body>
 
+  <!-- İLK AÇILIŞ ROMANTİK KARŞILAMA EKRANI -->
+  <div id="love-splash">
+    <div id="hearts-container" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+    <div class="relative z-10 text-center px-6">
+      <div class="text-6xl mb-4 love-pulse">❤️</div>
+      <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-rose-400 via-pink-300 to-orange-300 tracking-tight mb-2">
+        Seni Çok Seviyorum
+      </h1>
+      <p class="text-sm text-slate-300 font-medium">Yolun her zaman açık olsun sevgilim...</p>
+    </div>
+  </div>
+
   <div id="map"></div>
 
   <!-- AR KAMERA KATMANI -->
@@ -107,6 +187,7 @@
     </div>
 
     <div class="ar-stage">
+      <!-- Üst Yüzen Dönüş Tabelası -->
       <div id="ar-sign" class="ar-floating-sign">
         <div id="ar-sign-icon" class="w-11 h-11 rounded-xl bg-orange-500 flex items-center justify-center text-white shrink-0 font-bold text-xl">↑</div>
         <div>
@@ -115,6 +196,16 @@
         </div>
       </div>
 
+      <!-- Hedef Noktası Kamerada Göründüğünde Beliren İşaretçi -->
+      <div id="ar-dest-beacon" class="ar-dest-beacon">
+        <div class="beacon-ring">📍</div>
+        <div class="mt-2 px-3.5 py-1.5 rounded-full bg-emerald-600/95 border border-white text-white text-xs font-extrabold shadow-xl text-center">
+          <div id="ar-beacon-title">HEDEFİNİZ BURASI</div>
+          <div id="ar-beacon-dist" class="text-[11px] font-semibold text-emerald-100">0 m</div>
+        </div>
+      </div>
+
+      <!-- Zemin 3D Yön Oku -->
       <div id="ar-arrow-wrap" class="ar-arrow-wrapper">
         <svg class="ar-arrow-3d" width="144" height="144" viewBox="0 0 120 120" fill="none">
           <defs>
@@ -129,23 +220,25 @@
     </div>
   </div>
 
-  <!-- ÜST ARAYÜZ (Ayarlar butonu kaldırıldı, URL sonuna /settings, #settings veya ?settings yazınca açılır) -->
+  <!-- ÜST ARAYÜZ -->
   <div class="fixed top-0 inset-x-0 z-40 p-3 flex flex-col gap-2 pointer-events-none">
     
+    <!-- Arama Çubuğu (Hem normal modda hem izleyici hedef değiştirme modunda kullanılır) -->
     <div id="search-bar-box" class="flex items-center gap-2 pointer-events-auto">
       <div class="relative flex-1">
-        <input id="search-input" type="text" placeholder="Nereye gitmek istiyorsun? (Adres veya mekan)" 
+        <input id="search-input" type="text" placeholder="Adres, şirket veya mekan ara..." 
           class="w-full bg-slate-900/95 backdrop-blur-md text-white placeholder-slate-400 text-sm rounded-2xl pl-10 pr-9 py-3.5 border border-slate-700/80 focus:outline-none focus:border-orange-500 shadow-xl" />
         <svg class="w-4 h-4 text-orange-500 absolute left-3.5 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         <button id="clear-search" class="hidden absolute right-3 top-3.5 text-slate-400 hover:text-white text-sm font-bold">✕</button>
         <div id="search-results" class="hidden absolute left-0 right-0 mt-1.5 bg-slate-900/95 backdrop-blur-md border border-slate-700 rounded-2xl shadow-2xl max-h-60 overflow-y-auto divide-y divide-slate-800 z-50"></div>
       </div>
 
-      <button id="btn-locate" title="Konumuma Git" class="p-3.5 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl text-orange-400 active:scale-95 shadow-xl">
+      <button id="btn-locate" title="Konuma Odaklan" class="p-3.5 bg-slate-900/95 backdrop-blur-md border border-slate-700/80 rounded-2xl text-orange-400 active:scale-95 shadow-xl">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm8.94 3A8.994 8.994 0 0013 3.06V1h-2v2.06A8.994 8.994 0 003.06 11H1v2h2.06A8.994 8.994 0 0011 20.94V23h2v-2.06A8.994 8.994 0 0020.94 13H23v-2h-2.06z"/></svg>
       </button>
     </div>
 
+    <!-- Aktif Navigasyon Adım Kartı -->
     <div id="nav-banner" class="hidden pointer-events-auto bg-gradient-to-r from-orange-600 to-orange-500 text-white rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <div id="nav-step-icon" class="w-12 h-12 rounded-xl bg-slate-950/30 flex items-center justify-center text-2xl font-black shrink-0">↑</div>
@@ -162,16 +255,20 @@
       </button>
     </div>
 
+    <!-- Canlı Takip İzleyici Bandı (Viewer Mode) -->
     <div id="viewer-banner" class="hidden pointer-events-auto bg-slate-900/95 border-2 border-emerald-500 text-white rounded-2xl p-3.5 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
-          <div>
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0"></span>
+          <div class="min-w-0">
             <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider">CANLI KONUM TAKİBİ AKTİF</div>
-            <div id="viewer-status-text" class="text-sm font-semibold text-white">Bağlantı bekleniyor...</div>
+            <div id="viewer-status-text" class="text-sm font-semibold text-white truncate">Bağlantı bekleniyor...</div>
           </div>
         </div>
-        <button id="btn-exit-viewer" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-semibold text-slate-200">Çıkış</button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-viewer-change-dest" class="px-2.5 py-1.5 bg-orange-500 hover:bg-orange-600 rounded-xl text-xs font-bold text-white">Hedef Değiştir</button>
+          <button id="btn-exit-viewer" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-semibold text-slate-200">Çıkış</button>
+        </div>
       </div>
       <div id="viewer-metrics" class="hidden mt-2.5 pt-2.5 border-t border-slate-800 grid grid-cols-3 gap-2 text-center">
         <div class="bg-slate-950/60 rounded-xl p-1.5">
@@ -191,6 +288,23 @@
 
   </div>
 
+  <!-- UZAKTAN HEDEF DEĞİŞİKLİĞİ ONAY MODALI (Sevgilinin ekranında çıkar) -->
+  <div id="remote-dest-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-5">
+    <div class="bg-slate-900 border-2 border-orange-500 rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center space-y-4">
+      <div class="w-14 h-14 rounded-2xl bg-orange-500/20 border border-orange-500 text-orange-400 flex items-center justify-center text-3xl mx-auto">
+        📍
+      </div>
+      <h3 class="text-lg font-extrabold text-white">Yeni Hedef Konum İsteği</h3>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Sevgiliniz gideceğiniz konumu <span id="remote-dest-name" class="font-bold text-orange-400">"Yeni Konum"</span> ile değiştirdi. Onaylıyor musunuz?
+      </p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button id="btn-reject-remote-dest" class="py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm rounded-2xl">Vazgeç</button>
+        <button id="btn-accept-remote-dest" class="py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm rounded-2xl shadow-lg shadow-emerald-500/30">Onayla & Git</button>
+      </div>
+    </div>
+  </div>
+
   <!-- SİMÜLASYON PANELİ -->
   <div id="sim-panel" class="hidden fixed bottom-28 left-3 right-3 z-40 bg-slate-900/95 backdrop-blur-md border border-orange-500/60 rounded-2xl p-3 shadow-2xl">
     <div class="flex items-center justify-between mb-2">
@@ -205,9 +319,9 @@
   </div>
 
   <!-- ALT KONTROL PANELİ -->
-  <div class="fixed bottom-0 inset-x-0 z-40 p-3 bg-gradient-to-t from-slate-950 via-slate-950/95 to-transparent">
+  <div id="bottom-controls" class="fixed bottom-0 inset-x-0 z-40 p-3 bg-gradient-to-t from-slate-950 via-slate-950/95 to-transparent">
     <div id="route-summary-bar" class="hidden mb-2.5 px-3 py-2 bg-slate-900/90 border border-slate-800 rounded-xl flex items-center justify-between text-xs">
-      <div>
+      <div class="truncate pr-2">
         <span class="text-slate-400">Hedef: </span>
         <span id="dest-label" class="font-semibold text-white">Seçilmedi</span>
       </div>
@@ -235,19 +349,21 @@
     </div>
   </div>
 
-  <!-- GİZLİ AYARLAR MODALI (/settings veya ?settings ile açılır) -->
+  <!-- GİZLİ AYARLAR MODALI (/settings, #settings veya ?settings ile açılır) -->
   <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-md p-5 shadow-2xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Navigasyon & Kamera Ayarları</h3>
+        <h3 class="text-base font-bold text-white">Navigasyon & Bölge Ayarları</h3>
         <button id="close-settings" class="text-slate-400 hover:text-white text-lg font-bold">✕</button>
       </div>
 
       <div>
-        <label class="block text-xs font-semibold text-slate-300 mb-1">Google Maps API Anahtarı (Opsiyonel)</label>
-        <input id="input-gmaps-key" type="password" placeholder="AIzaSy... (Boş bırakılırsa ücretsiz harita kullanılır)" 
-          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-orange-500" />
-        <p class="text-[11px] text-slate-400 mt-1">Places API ve Directions API aktif bir anahtar girerseniz Google rota ve mekan araması kullanılır.</p>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Arama Bölge Önceliği</label>
+        <select id="select-region-bias" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-orange-500">
+          <option value="global_smart">Akıllı Küresel (Konuma Göre + Almanya & Türkiye)</option>
+          <option value="de_global">Almanya Öncelikli + Dünya Geneli</option>
+          <option value="de_only">Sadece Almanya (Deutschland)</option>
+        </select>
       </div>
 
       <div>
@@ -266,6 +382,12 @@
           <option value="0.45">Hızlı Tepki (Düşük Filtre)</option>
           <option value="0.12">Ultra Pürüzsüz (Yüksek Filtre)</option>
         </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-300 mb-1">Google Maps API Anahtarı (Opsiyonel)</label>
+        <input id="input-gmaps-key" type="password" placeholder="AIzaSy... (İşletme/şirket aramalarını %100 kesinleştirir)" 
+          class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-orange-500" />
       </div>
 
       <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
@@ -289,7 +411,9 @@
       heading: 0,
       smoothHeading: null,
       smoothFactor: parseFloat(localStorage.getItem('ar_nav_smooth') || '0.22'),
+      regionBias: localStorage.getItem('ar_nav_region') || 'global_smart',
       targetBearing: 0,
+      directDestBearing: 0,
       routeCoords: [],
       routeSteps: [],
       currentStepIdx: 0,
@@ -303,13 +427,47 @@
       liveSessionId: null,
       viewerMode: false,
       viewerSessionId: null,
+      viewerAutoFollow: true,
+      viewerChangingDest: false,
+      pendingRemoteDest: null,
       mqttClient: null,
       gmapsKey: localStorage.getItem('ar_nav_gmaps_key') || '',
       mapStyle: localStorage.getItem('ar_nav_map_style') || 'esri_dark',
       lastSpokenStep: -1
     };
 
-    // --- API KEY GEREKTİRMEYEN YÜKSEK KALİTE HARİTA KATMANLARI ---
+    // --- İLK AÇILIŞ KALP ANİMASYONU ---
+    function runLoveSplash() {
+      const splash = document.getElementById('love-splash');
+      const container = document.getElementById('hearts-container');
+      const params = new URLSearchParams(window.location.search);
+
+      // İzleyici modunda açılıyorsa bekleme yapmadan hemen kapat
+      if (params.has('track')) {
+        splash.remove();
+        return;
+      }
+
+      const emojis = ['❤️', '💖', '💕', '💗', '💓', '✨'];
+      const interval = setInterval(() => {
+        const el = document.createElement('div');
+        el.className = 'floating-heart';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = Math.random() * 94 + '%';
+        el.style.fontSize = (18 + Math.random() * 24) + 'px';
+        el.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+      }, 140);
+
+      setTimeout(() => {
+        clearInterval(interval);
+        splash.classList.add('fade-out');
+        setTimeout(() => splash.remove(), 850);
+      }, 2800);
+    }
+
+    // --- HARİTA KURULUMU ---
     const mapConfigs = {
       esri_dark: {
         url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
@@ -325,7 +483,8 @@
       }
     };
 
-    const map = L.map('map', { zoomControl: false }).setView([41.0256, 29.0155], 15);
+    const DEFAULT_COORDS = [52.5200, 13.4050];
+    const map = L.map('map', { zoomControl: false }).setView(DEFAULT_COORDS, 14);
     let tileLayer = null;
 
     function applyMapLayer(styleKey) {
@@ -334,6 +493,13 @@
       tileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
     }
     applyMapLayer(state.mapStyle);
+
+    // Kullanıcı haritayı elle kaydırdığında veya yakınlaştırıp uzaklaştırdığında otomatik ortalamayı durdur
+    map.on('dragstart zoomstart', () => {
+      if (state.viewerMode) {
+        state.viewerAutoFollow = false;
+      }
+    });
 
     const userIcon = L.divIcon({
       className: '',
@@ -358,7 +524,7 @@
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3400);
     }
 
     function toRad(deg) { return deg * Math.PI / 180; }
@@ -400,7 +566,12 @@
       } else {
         userMarker.setLatLng([lat, lng]);
       }
-      if (centerMap) map.setView([lat, lng], 17);
+
+      if (centerMap) {
+        if (!state.viewerMode || state.viewerAutoFollow) {
+          map.setView([lat, lng], map.getZoom() || 16);
+        }
+      }
 
       if (state.destPos && !state.viewerMode) {
         updateNavigationProgress();
@@ -447,10 +618,7 @@
     }
 
     function startGPS() {
-      if (!navigator.geolocation) {
-        showToast('Tarayıcı konum servisini desteklemiyor.');
-        return;
-      }
+      if (!navigator.geolocation) return;
       navigator.geolocation.watchPosition(
         (pos) => {
           if (state.simMode || state.viewerMode) return;
@@ -462,14 +630,14 @@
         },
         (err) => {
           if (!state.userPos) {
-            updateUserPosition(40.9901, 29.0291, true);
+            updateUserPosition(DEFAULT_COORDS[0], DEFAULT_COORDS[1], true);
           }
         },
         { enableHighAccuracy: true, maximumAge: 1500, timeout: 10000 }
       );
     }
 
-    // --- ARAMA & ROTA ---
+    // --- HİBRİT İŞLETME & ADRES ARAMA (Photon POI + Nominatim) ---
     const searchInput = document.getElementById('search-input');
     const searchResults = document.getElementById('search-results');
     const clearSearchBtn = document.getElementById('clear-search');
@@ -479,11 +647,11 @@
       const q = e.target.value.trim();
       clearSearchBtn.classList.toggle('hidden', q.length === 0);
       clearTimeout(searchTimeout);
-      if (q.length < 3) {
+      if (q.length < 2) {
         searchResults.classList.add('hidden');
         return;
       }
-      searchTimeout = setTimeout(() => searchPlaces(q), 400);
+      searchTimeout = setTimeout(() => searchPlaces(q), 350);
     });
 
     clearSearchBtn.addEventListener('click', () => {
@@ -494,10 +662,68 @@
 
     async function searchPlaces(query) {
       try {
-        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=tr&limit=6&addressdetails=1`;
-        const res = await fetch(url, { headers: { 'Accept-Language': 'tr' } });
-        const data = await res.json();
-        renderSearchResults(data);
+        const latBias = state.userPos ? state.userPos.lat : 50.1109;
+        const lngBias = state.userPos ? state.userPos.lng : 8.6821;
+
+        // 1. Photon API (Şirketler, Teknoloji Merkezleri, Ofisler ve POI aramalarında çok daha başarılı)
+        const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&lat=${latBias}&lon=${lngBias}&limit=6`;
+        
+        // 2. Nominatim API (Tam sokak ve kapı numarası eşleşmeleri için yedek)
+        let nomUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&addressdetails=1`;
+        if (state.regionBias === 'de_only') nomUrl += `&countrycodes=de`;
+
+        const [photonRes, nomRes] = await Promise.allSettled([
+          fetch(photonUrl).then(r => r.json()),
+          fetch(nomUrl, { headers: { 'Accept-Language': 'de,tr,en' } }).then(r => r.json())
+        ]);
+
+        const combined = [];
+        const seenCoords = new Set();
+
+        if (photonRes.status === 'fulfilled' && photonRes.value?.features) {
+          photonRes.value.features.forEach(f => {
+            const [lon, lat] = f.geometry.coordinates;
+            const key = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+            if (seenCoords.has(key)) return;
+            seenCoords.add(key);
+
+            const p = f.properties;
+            const name = p.name || p.street || query;
+            const subParts = [p.street, p.housenumber, p.district, p.city, p.country].filter(Boolean);
+            combined.push({
+              title: name,
+              subtitle: subParts.join(', ') || p.country || '',
+              lat,
+              lon,
+              countryCode: (p.countrycode || '').toUpperCase()
+            });
+          });
+        }
+
+        if (nomRes.status === 'fulfilled' && Array.isArray(nomRes.value)) {
+          nomRes.value.forEach(item => {
+            const lat = parseFloat(item.lat);
+            const lon = parseFloat(item.lon);
+            const key = `${lat.toFixed(4)},${lon.toFixed(4)}`;
+            if (seenCoords.has(key)) return;
+            seenCoords.add(key);
+
+            combined.push({
+              title: item.name || item.display_name.split(',')[0],
+              subtitle: item.display_name,
+              lat,
+              lon,
+              countryCode: (item.address?.country_code || '').toUpperCase()
+            });
+          });
+        }
+
+        // Eğer kullanıcı konumu biliniyorsa yakın sonuçlara hafif öncelik ver, Almanya önceliği seçiliyse DE üstte kalsın
+        if (state.regionBias === 'de_global') {
+          combined.sort((a, b) => (a.countryCode === 'DE' ? 0 : 1) - (b.countryCode === 'DE' ? 0 : 1));
+        }
+
+        renderSearchResults(combined.slice(0, 8));
       } catch (err) {
         showToast('Adres araması sırasında bağlantı hatası.');
       }
@@ -512,26 +738,44 @@
       }
       items.forEach(item => {
         const div = document.createElement('div');
-        div.className = 'p-3 hover:bg-slate-800 cursor-pointer transition';
-        const title = item.name || item.display_name.split(',')[0];
+        div.className = 'p-3 hover:bg-slate-800 cursor-pointer transition flex items-start justify-between gap-2';
         div.innerHTML = `
-          <div class="text-xs font-bold text-white">${title}</div>
-          <div class="text-[11px] text-slate-400 truncate">${item.display_name}</div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-white truncate">${item.title}</div>
+            <div class="text-[11px] text-slate-400 truncate">${item.subtitle}</div>
+          </div>
+          ${item.countryCode ? `<span class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-800 text-orange-400 rounded shrink-0">${item.countryCode}</span>` : ''}
         `;
         div.onclick = () => {
           searchResults.classList.add('hidden');
-          searchInput.value = title;
-          setDestination(parseFloat(item.lat), parseFloat(item.lon), title);
+          searchInput.value = item.title;
+
+          // Eğer izleyici modundaysak ve sevgilinin hedefini değiştiriyorsak ona onay isteği gönder
+          if (state.viewerMode) {
+            sendRemoteDestinationChange(item.lat, item.lon, item.title);
+          } else {
+            setDestination(item.lat, item.lon, item.title);
+          }
         };
         searchResults.appendChild(div);
       });
       searchResults.classList.remove('hidden');
     }
 
+    // Haritaya tıklayarak hedef seçme veya sevgilinin hedefini değiştirme
     map.on('click', (e) => {
-      if (state.viewerMode || state.arActive) return;
+      if (state.arActive) return;
       const { lat, lng } = e.latlng;
-      setDestination(lat, lng, `Seçilen Konum (${lat.toFixed(4)}, ${lng.toFixed(4)})`);
+      const label = `Seçilen Konum (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+
+      if (state.viewerMode) {
+        if (state.viewerChangingDest) {
+          sendRemoteDestinationChange(lat, lng, label);
+          state.viewerChangingDest = false;
+        }
+        return;
+      }
+      setDestination(lat, lng, label);
     });
 
     async function setDestination(lat, lng, name) {
@@ -544,9 +788,10 @@
       document.getElementById('nav-banner').classList.remove('hidden');
 
       if (!state.userPos) {
-        updateUserPosition(40.9901, 29.0291, false);
+        updateUserPosition(DEFAULT_COORDS[0], DEFAULT_COORDS[1], false);
       }
       await calculateWalkingRoute();
+      if (state.liveSharing) publishLiveLocation();
     }
 
     async function calculateWalkingRoute() {
@@ -596,6 +841,9 @@
       const mod = step.maneuver.modifier || '';
       const road = step.name ? ` (${step.name})` : '';
       if (type === 'arrive') return { icon: '🏁', text: 'Hedefe ulaştınız!' };
+      if (type === 'roundabout' || type === 'rotary') return { icon: '↻', text: `Dönel kavşaktan çıkışa yönelin${road}` };
+      if (mod.includes('slight left')) return { icon: '↖', text: `Hafif sola yönelin${road}` };
+      if (mod.includes('slight right')) return { icon: '↗', text: `Hafif sağa yönelin${road}` };
       if (mod.includes('left')) return { icon: '↰', text: `Sola dönün${road}` };
       if (mod.includes('right')) return { icon: '↱', text: `Sağa dönün${road}` };
       if (mod.includes('uturn')) return { icon: '↶', text: `Geri dönün${road}` };
@@ -606,6 +854,18 @@
       if (!state.userPos || !state.destPos) return;
 
       const totalRem = calcDistance(state.userPos.lat, state.userPos.lng, state.destPos.lat, state.destPos.lng);
+      state.directDestBearing = calcBearing(state.userPos.lat, state.userPos.lng, state.destPos.lat, state.destPos.lng);
+
+      // Hedefe 65 metreden az kaldıysa AR kamerada hedef işaretçisini hazırla
+      const beaconEl = document.getElementById('ar-dest-beacon');
+      if (totalRem <= 65) {
+        beaconEl.style.display = 'flex';
+        document.getElementById('ar-beacon-title').textContent = state.destPos.name;
+        document.getElementById('ar-beacon-dist').textContent = `${Math.round(totalRem)} metre kaldı`;
+      } else {
+        beaconEl.style.display = 'none';
+      }
+
       if (totalRem < 15) {
         document.getElementById('nav-step-icon').textContent = '🏁';
         document.getElementById('nav-step-dist').textContent = '0 m';
@@ -615,6 +875,7 @@
           speakTR('Hedefinize ulaştınız.');
           state.lastSpokenStep = 999;
         }
+        updateARVisuals();
         return;
       }
 
@@ -647,7 +908,7 @@
           state.lastSpokenStep = state.currentStepIdx;
         }
       } else {
-        state.targetBearing = calcBearing(state.userPos.lat, state.userPos.lng, state.destPos.lat, state.destPos.lng);
+        state.targetBearing = state.directDestBearing;
       }
 
       updateARVisuals();
@@ -659,6 +920,7 @@
 
       const arrowWrap = document.getElementById('ar-arrow-wrap');
       const arSign = document.getElementById('ar-sign');
+      const beaconEl = document.getElementById('ar-dest-beacon');
 
       if (arrowWrap) {
         arrowWrap.style.transform = `rotateZ(${diff}deg)`;
@@ -667,9 +929,15 @@
         const clampedX = Math.max(-110, Math.min(110, diff * 1.6));
         arSign.style.transform = `translateX(${clampedX}px)`;
       }
+      if (beaconEl && beaconEl.style.display === 'flex') {
+        let destDiff = (state.directDestBearing - state.heading + 360) % 360;
+        if (destDiff > 180) destDiff -= 360;
+        const bx = Math.max(-140, Math.min(140, destDiff * 2.2));
+        beaconEl.style.transform = `translateX(${bx}px)`;
+      }
     }
 
-    // --- REDMI NOTE 13 PRO OPTİMİZE AR KAMERA & LENS YÖNETİMİ ---
+    // --- REDMI NOTE 13 PRO OPTİMİZE AR KAMERA ---
     const btnToggleAR = document.getElementById('btn-toggle-ar');
     const arContainer = document.getElementById('ar-container');
     const mapEl = document.getElementById('map');
@@ -772,19 +1040,6 @@
       showToast('Kamera lensi değiştirildi');
     });
 
-    arContainer.addEventListener('click', async (e) => {
-      if (e.target.closest('button') || !cameraStream) return;
-      const track = cameraStream.getVideoTracks()[0];
-      if (!track || !track.getCapabilities) return;
-      const caps = track.getCapabilities();
-      if (caps.focusMode && caps.focusMode.includes('continuous')) {
-        try {
-          await track.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-          showToast('Odak yenilendi');
-        } catch (err) {}
-      }
-    });
-
     btnToggleAR.addEventListener('click', async () => {
       if (!state.arActive) {
         if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -815,7 +1070,7 @@
       }
     });
 
-    // --- CANLI KONUM PAYLAŞIMI & İZLEME ---
+    // --- CANLI KONUM PAYLAŞIMI, İZLEME & UZAKTAN HEDEF DEĞİŞTİRME ---
     function connectMQTT(onConnected) {
       if (state.mqttClient && state.mqttClient.connected) {
         onConnected();
@@ -840,14 +1095,55 @@
         document.getElementById('btn-share-live').classList.add('border-emerald-500', 'bg-emerald-950/50');
 
         connectMQTT(() => {
+          // Karşı taraf hedef değiştirmek isterse komut kanalını dinle
+          const cmdTopic = `arnav/cmd/${state.liveSessionId}`;
+          state.mqttClient.subscribe(cmdTopic);
+          state.mqttClient.on('message', (t, msg) => {
+            if (t !== cmdTopic) return;
+            try {
+              const cmd = JSON.parse(msg.toString());
+              if (cmd.type === 'CHANGE_DEST' && cmd.dest) {
+                state.pendingRemoteDest = cmd.dest;
+                document.getElementById('remote-dest-name').textContent = `"${cmd.dest.name}"`;
+                document.getElementById('remote-dest-modal').classList.remove('hidden');
+                speakTR(`Sevgiliniz gideceğiniz konumu ${cmd.dest.name} ile değiştirdi. Onaylıyor musunuz?`);
+              }
+            } catch (e) {}
+          });
+
           publishLiveLocation();
           const shareUrl = `${window.location.origin}${window.location.pathname}?track=${state.liveSessionId}`;
-          shareLink(shareUrl, 'Canlı Yol Takip Linkim', 'Şu an yoldayım, konumumu buradan anlık takip edebilirsin:');
+          shareLink(
+            shareUrl,
+            'Canlı Yol Takip Linkim ❤️',
+            'Sevgilim şu an yoldayım, nereye gittiğimi ve nerede olduğumu buradan anlık takip edebilirsin ❤️:'
+          );
         });
       } else {
         const shareUrl = `${window.location.origin}${window.location.pathname}?track=${state.liveSessionId}`;
-        shareLink(shareUrl, 'Canlı Yol Takip Linkim', 'Canlı konum takip linkim:');
+        shareLink(
+          shareUrl,
+          'Canlı Yol Takip Linkim ❤️',
+          'Sevgilim şu an yoldayım, nereye gittiğimi ve nerede olduğumu buradan anlık takip edebilirsin ❤️:'
+        );
       }
+    });
+
+    // Uzaktan gelen hedef değişikliğini onayla / reddet
+    document.getElementById('btn-accept-remote-dest').addEventListener('click', () => {
+      document.getElementById('remote-dest-modal').classList.add('hidden');
+      if (state.pendingRemoteDest) {
+        const { lat, lng, name } = state.pendingRemoteDest;
+        setDestination(lat, lng, name);
+        showToast(`Yeni hedef onaylandı: ${name}`);
+        state.pendingRemoteDest = null;
+      }
+    });
+
+    document.getElementById('btn-reject-remote-dest').addEventListener('click', () => {
+      document.getElementById('remote-dest-modal').classList.add('hidden');
+      state.pendingRemoteDest = null;
+      showToast('Hedef değişikliği reddedildi.');
     });
 
     function publishLiveLocation() {
@@ -873,7 +1169,11 @@
       }
       const name = encodeURIComponent(target.name || 'Hedef Konum');
       const url = `${window.location.origin}${window.location.pathname}?dest=${target.lat.toFixed(6)},${target.lng.toFixed(6)}&name=${name}`;
-      shareLink(url, 'Hedef Konum', 'Bu linke tıklayarak doğrudan AR yol tarifini başlatabilirsin:');
+      shareLink(
+        url,
+        'Gideceğin Konum ❤️',
+        'Sevgilim gideceğin konumu senin için hazırladım, bu linke tıklayıp kamerayı açman yeterli ❤️:'
+      );
     });
 
     async function shareLink(url, title, text) {
@@ -883,15 +1183,88 @@
           return;
         } catch (e) {}
       }
-      await navigator.clipboard.writeText(url);
-      showToast('Link panoya kopyalandı! WhatsApp’tan yapıştırıp gönderebilirsiniz.');
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      showToast('Mesaj ve link kopyalandı! WhatsApp’tan yapıştırıp gönderebilirsin ❤️');
     }
 
-    // --- GİZLİ AYARLAR MODALI YÖNETİMİ (/settings, #settings, ?settings) ---
+    // --- İZLEYİCİ MODU (VIEWER MODE) ---
+    function enterViewerMode(trackId) {
+      state.viewerMode = true;
+      state.viewerSessionId = trackId;
+      state.viewerAutoFollow = true;
+
+      // İzleyici modunda arama çubuğu hedef değiştirme için açık kalır, alt bar gizlenir
+      document.getElementById('bottom-controls').classList.add('hidden');
+      document.getElementById('viewer-banner').classList.remove('hidden');
+      document.getElementById('viewer-metrics').classList.remove('hidden');
+      searchInput.placeholder = 'Sevgilinin hedefini değiştirmek için adres ara...';
+
+      connectMQTT(() => {
+        const topic = `arnav/live/${trackId}`;
+        state.mqttClient.subscribe(topic);
+        document.getElementById('viewer-status-text').textContent = `Oturum #${trackId} dinleniyor...`;
+
+        state.mqttClient.on('message', (t, message) => {
+          if (t !== topic) return;
+          try {
+            const data = JSON.parse(message.toString());
+            updateUserPosition(data.lat, data.lng, true);
+            updateHeading(data.heading || 0, true);
+
+            if (data.dest) {
+              if (!destMarker) {
+                destMarker = L.marker([data.dest.lat, data.dest.lng], { icon: destIcon }).addTo(map);
+              } else {
+                destMarker.setLatLng([data.dest.lat, data.dest.lng]);
+              }
+              document.getElementById('viewer-status-text').textContent = `Hedef: ${data.dest.name}`;
+            } else {
+              document.getElementById('viewer-status-text').textContent = 'Canlı hareket halinde';
+            }
+
+            document.getElementById('viewer-rem-dist').textContent = data.remDist || '-';
+            document.getElementById('viewer-rem-time').textContent = data.remTime || '-';
+            const timeStr = new Date(data.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('viewer-last-seen').textContent = timeStr;
+          } catch (e) {}
+        });
+      });
+    }
+
+    // İzleyicinin karşı tarafa hedef değişikliği göndermesi
+    function sendRemoteDestinationChange(lat, lng, name) {
+      if (!state.mqttClient || !state.mqttClient.connected || !state.viewerSessionId) {
+        showToast('Canlı bağlantı kurulamadı.');
+        return;
+      }
+      const cmdTopic = `arnav/cmd/${state.viewerSessionId}`;
+      state.mqttClient.publish(cmdTopic, JSON.stringify({
+        type: 'CHANGE_DEST',
+        dest: { lat, lng, name }
+      }));
+      showToast(`"${name}" hedef isteği sevgiline gönderildi, onayı bekleniyor...`);
+    }
+
+    document.getElementById('btn-viewer-change-dest').addEventListener('click', () => {
+      state.viewerChangingDest = !state.viewerChangingDest;
+      if (state.viewerChangingDest) {
+        showToast('Haritada yeni hedefe dokun veya yukarıdan adres ara.');
+        searchInput.focus();
+      } else {
+        showToast('Haritadan hedef seçme iptal edildi.');
+      }
+    });
+
+    document.getElementById('btn-exit-viewer').addEventListener('click', () => {
+      window.location.href = window.location.pathname;
+    });
+
+    // --- GİZLİ AYARLAR MODALI (/settings, #settings, ?settings) ---
     function openSettingsModal() {
       document.getElementById('input-gmaps-key').value = state.gmapsKey;
       document.getElementById('select-map-style').value = state.mapStyle;
       document.getElementById('select-compass-smooth').value = String(state.smoothFactor);
+      document.getElementById('select-region-bias').value = state.regionBias;
       document.getElementById('settings-modal').classList.remove('hidden');
     }
 
@@ -903,7 +1276,6 @@
       const pathLower = window.location.pathname.toLowerCase();
       const hashLower = window.location.hash.toLowerCase();
 
-      // URL'de /settings, #settings veya ?settings varsa ayarlar penceresini aç
       if (params.has('settings') || pathLower.endsWith('/settings') || hashLower.includes('settings')) {
         openSettingsModal();
       }
@@ -924,49 +1296,9 @@
       }
     });
 
-    function enterViewerMode(trackId) {
-      state.viewerMode = true;
-      state.viewerSessionId = trackId;
-      document.getElementById('search-bar-box').classList.add('hidden');
-      document.getElementById('viewer-banner').classList.remove('hidden');
-      document.getElementById('viewer-metrics').classList.remove('hidden');
-
-      connectMQTT(() => {
-        const topic = `arnav/live/${trackId}`;
-        state.mqttClient.subscribe(topic);
-        document.getElementById('viewer-status-text').textContent = `Oturum #${trackId} dinleniyor...`;
-
-        state.mqttClient.on('message', (t, message) => {
-          if (t !== topic) return;
-          try {
-            const data = JSON.parse(message.toString());
-            updateUserPosition(data.lat, data.lng, true);
-            updateHeading(data.heading || 0, true);
-
-            if (data.dest) {
-              if (!destMarker) {
-                destMarker = L.marker([data.dest.lat, data.dest.lng], { icon: destIcon }).addTo(map);
-              }
-              document.getElementById('viewer-status-text').textContent = `Hedef: ${data.dest.name}`;
-            } else {
-              document.getElementById('viewer-status-text').textContent = 'Canlı hareket halinde';
-            }
-
-            document.getElementById('viewer-rem-dist').textContent = data.remDist || '-';
-            document.getElementById('viewer-rem-time').textContent = data.remTime || '-';
-            const timeStr = new Date(data.ts).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-            document.getElementById('viewer-last-seen').textContent = timeStr;
-          } catch (e) {}
-        });
-      });
-    }
-
-    document.getElementById('btn-exit-viewer').addEventListener('click', () => {
-      window.location.href = window.location.pathname;
-    });
-
-    // --- SİMÜLASYON & AYARLAR KAYDET ---
+    // Konum butonuna basıldığında izleyici modunda da otomatik takibi tekrar açıp ortalar
     document.getElementById('btn-locate').addEventListener('click', () => {
+      if (state.viewerMode) state.viewerAutoFollow = true;
       if (state.userPos) map.setView([state.userPos.lat, state.userPos.lng], 17);
     });
 
@@ -986,9 +1318,11 @@
       state.gmapsKey = document.getElementById('input-gmaps-key').value.trim();
       state.mapStyle = document.getElementById('select-map-style').value;
       state.smoothFactor = parseFloat(document.getElementById('select-compass-smooth').value);
+      state.regionBias = document.getElementById('select-region-bias').value;
       localStorage.setItem('ar_nav_gmaps_key', state.gmapsKey);
       localStorage.setItem('ar_nav_map_style', state.mapStyle);
       localStorage.setItem('ar_nav_smooth', String(state.smoothFactor));
+      localStorage.setItem('ar_nav_region', state.regionBias);
 
       applyMapLayer(state.mapStyle);
 
@@ -1020,6 +1354,8 @@
       updateUserPosition(state.userPos.lat + dLat, state.userPos.lng + dLng, true);
     });
 
+    // --- BAŞLATMA ---
+    runLoveSplash();
     initOrientationSensor();
     startGPS();
     checkUrlParams();
